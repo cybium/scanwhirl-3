@@ -231,7 +231,12 @@ public class MainActivity extends ComponentActivity {
         int height=getResources().getConfiguration().screenHeightDp;
         int previewHeight=wide?Math.max(92,Math.min(300,height-192)):Math.max(200,Math.min(400,height-374));
         frame.setPadding(dp(10),dp(9),dp(10),dp(9));
-        frame.addView(preview,new LinearLayout.LayoutParams(-1,dp(previewHeight)));
+        FrameLayout imageStage=new FrameLayout(this);
+        imageStage.addView(preview,new FrameLayout.LayoutParams(-1,-1));
+        TextView loading=text("Opening pageâ€¦",14,muted,false);
+        loading.setGravity(Gravity.CENTER);
+        imageStage.addView(loading,new FrameLayout.LayoutParams(-1,-1));
+        frame.addView(imageStage,new LinearLayout.LayoutParams(-1,dp(previewHeight)));
         if(wide){
             LinearLayout split=row();split.setGravity(Gravity.TOP);
             titleBlock.setPadding(0,dp(4),dp(16),0);
@@ -240,8 +245,12 @@ public class MainActivity extends ComponentActivity {
             add(body,split,0);
         }else{add(body,titleBlock,0);add(body,frame,12);}
         TextView index=text("",14,muted,true);index.setGravity(Gravity.CENTER);
-        LinearLayout nav=row();TextView previous=button("Previous",false,()->{if(page>0){page--;render();}});
+        LinearLayout nav=row();TextView previous=button(wide?"Prev":"Previous",false,()->{if(page>0){page--;render();}});
         TextView next=button("Next",false,()->{if(page+1<pages){page++;render();}});
+        previous.setContentDescription("Previous page");
+        next.setContentDescription("Next page");
+        previous.setEnabled(false);next.setEnabled(false);
+        previous.setAlpha(.42f);next.setAlpha(.42f);
         grow(nav,previous);grow(nav,index);grow(nav,next);if(wide)add(titleBlock,nav,8);else add(body,nav,10);
         TextView fallback=text("",14,muted,false);add(body,fallback,5);
         int generation=renderId, wanted=page;
@@ -250,11 +259,11 @@ public class MainActivity extends ComponentActivity {
                 int total=Documents.pageCount(file);int n=Math.min(wanted,total-1);
                 Bitmap bm=Documents.preview(file,n,1400);
                 runOnUiThread(()->{if(generation==renderId&&!isFinishing()){
-                    pages=total;page=n;preview.setImageBitmap(bm);preview.setContentDescription("PDF page "+(n+1)+" of "+total);
+                    pages=total;page=n;loading.setVisibility(View.GONE);preview.setImageBitmap(bm);preview.setContentDescription("PDF page "+(n+1)+" of "+total);
                     index.setText((n+1)+" / "+total);showPageButtons(previous,next,total,n);
                 }else bm.recycle();});
             }catch(Exception e){runOnUiThread(()->{if(generation==renderId){
-                preview.setVisibility(View.GONE);index.setVisibility(View.GONE);previous.setVisibility(View.GONE);next.setVisibility(View.GONE);
+                imageStage.setVisibility(View.GONE);index.setVisibility(View.GONE);previous.setVisibility(View.GONE);next.setVisibility(View.GONE);
                 fallback.setText("This PDF could not be previewed. The original is unchanged.");}});}
         });
         LinearLayout knobs=row();spacePair(knobs,button("Compress",false,()->{target="";go(Screen.COMPRESS);}),button("More actions",false,this::detailsMenu));add(body,knobs,16);

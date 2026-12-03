@@ -107,10 +107,12 @@ ss 05-kept-copy
 tap 'Open PDF'
 require 'Share PDF' >/dev/null
 tap 'Switch to dark theme'
+require 'PDF page 1 of 2' >/dev/null
 ss 06-dark-viewer
 adb shell settings put system accelerometer_rotation 0
 adb shell settings put system user_rotation 1
 sleep 3
+require 'PDF page 1 of 2' >/dev/null
 ss 07-landscape
 python3 - <<'PY'
 import struct
@@ -123,4 +125,30 @@ adb shell settings put system user_rotation 0
 adb shell settings put system font_scale 2.0
 sleep 3
 ss 08-large-text
+adb shell settings put system font_scale 1.0
+require 'PDF page 1 of 2' >/dev/null
+tap 'Back'
+tap Tools
+tap 'Compress a PDF'
+tap Practice
+tap 'Target size in kilobytes'
+adb shell input text 300
+adb shell input keyevent 4
+tap 'Find a smaller copy'
+require 'Target reached' >/dev/null
+ss 10-target-reached
+tap 'Keep this copy'
+require 'Saved to Library' >/dev/null
+fname='files/documents/Practice (compressed) (2).pdf'
+bytes=$(adb shell "run-as $pk sh -c 'wc -c < \"$fname\"'" | tr -d '\r' | tr -d ' ')
+[[ "$bytes" =~ ^[0-9]+$ ]]
+test "$bytes" -ge 50000
+test "$bytes" -le 300000
+test "$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r' | cut -d' ' -f1)" = "$before"
+tap 'Open PDF'
+require 'PDF page 1 of 2' >/dev/null
+tap 'Next page'
+require 'PDF page 2 of 2' >/dev/null
+ss 11-page-two
+echo "Two-page realistic size check passed: $bytes bytes; original unchanged."
 echo 'Device passed: real import and export (matching bytes), library, tools, target miss preserves originals, keep copy, open copy, theme, rotation.'
