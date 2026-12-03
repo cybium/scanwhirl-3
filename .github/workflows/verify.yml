@@ -9,6 +9,10 @@ on:
         description: Run emulator journeys
         type: boolean
         default: true
+      atlas:
+        description: Map and verify the complete app UI with fictional data
+        type: boolean
+        default: false
       test_recipient_certificate:
         description: Optional public CMS certificate for an encrypted test handoff
         type: string
@@ -21,7 +25,7 @@ concurrency:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 24
+    timeout-minutes: 32
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -57,6 +61,8 @@ jobs:
       - name: Run the exact build on Android
         if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.device) }}
         uses: reactivecircus/android-emulator-runner@v2
+        env:
+          SCANWHIRL_ATLAS: ${{ (github.event_name == 'workflow_dispatch' && inputs.atlas) && '1' || '0' }}
         with:
           api-level: 36
           target: google_apis
@@ -68,7 +74,9 @@ jobs:
         if: ${{ (success() || failure()) && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.device)) }}
         with:
           name: scanwhirl-visual-review
-          path: evidence/*.png
+          path: |
+            evidence/*.png
+            evidence/atlas.json
           if-no-files-found: ignore
           retention-days: 7
       - name: Encrypt the exact tested APK for private handoff

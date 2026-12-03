@@ -152,3 +152,4 @@ require 'PDF page 2 of 2' >/dev/null
 ss 11-page-two
 echo "Two-page realistic size check passed: $bytes bytes; original unchanged."
 echo 'Device passed: real import and export (matching bytes), library, tools, target miss preserves originals, keep copy, open copy, theme, rotation.'
+if [[ "${SCANWHIRL_ATLAS:-0}" == 1 ]]; then python3 tools/device-atlas.py; fi
