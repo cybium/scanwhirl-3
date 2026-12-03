@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' version '8.11.1' }
+android {
+    namespace 'org.scanwhirl.app'
+    compileSdk 36
+    defaultConfig {
+        applicationId 'com.scanwhirl.app'
+        minSdk 24
+        targetSdk 36
+        versionCode 300000000
+        versionName '3.0.0'
+    }
+    buildTypes {
+        debug {
+            applicationIdSuffix '.v3test'
+            versionNameSuffix '-test'
+            manifestPlaceholders = [scanWhirlLabel: 'ScanWhirl 3 Test']
+        }
+        release { manifestPlaceholders = [scanWhirlLabel: 'ScanWhirl'] }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies {
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.exifinterface:exifinterface:1.4.1'
+}
