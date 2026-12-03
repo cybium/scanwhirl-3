@@ -53,7 +53,7 @@ test "$(adb shell run-as "$pk" ls files/documents | tr -d '\r' | wc -l)" -eq 2
 test "$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r')" = "$before"
 ss 05-kept-copy
 tap 'Open PDF'
-require 'PDF VIEWER' >/dev/null
+require 'Share PDF' >/dev/null
 tap 'Switch to dark theme'
 ss 06-dark-viewer
 adb shell settings put system accelerometer_rotation 0

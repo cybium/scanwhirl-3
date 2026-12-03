@@ -122,9 +122,9 @@ public class MainActivity extends ComponentActivity {
         WindowCompat.getInsetsController(getWindow(),root).setAppearanceLightNavigationBars(!dark);
         LinearLayout header=row();header.setPadding(dp(18),dp(5),dp(16),dp(1));
         if(route!=Screen.LIBRARY&&route!=Screen.TOOLS){
-            TextView back=button("‹",false,this::back); back.setContentDescription("Back");header.addView(back);
+            TextView back=button("‹",false,this::back); back.setMinWidth(dp(48));back.setContentDescription("Back");header.addView(back);
         }
-        TextView word=text(route==Screen.LIBRARY||route==Screen.TOOLS?"SCANWHIRL":route==Screen.DETAIL?"PDF VIEWER":"COMPRESS PDF",12,accent,true);
+        TextView word=text(route==Screen.LIBRARY||route==Screen.TOOLS?"SCANWHIRL":route==Screen.DETAIL?"PDF":"COMPRESS PDF",12,accent,true);
         word.setLetterSpacing(.10f);word.setPadding(dp(route==Screen.LIBRARY||route==Screen.TOOLS?0:12),0,0,0);grow(header,word);
         TextView theme=button(dark?"Light":"Dark",false,()->{dark=!dark;getPreferences(MODE_PRIVATE).edit().putBoolean("dark",dark).apply();render();});
         theme.setContentDescription(dark?"Switch to light theme":"Switch to dark theme");header.addView(theme);add(root,header,0);
@@ -220,9 +220,25 @@ public class MainActivity extends ComponentActivity {
     private void open(File f,Screen from){selected=f;detailBack=from;page=0;pages=1;go(Screen.DETAIL);}
     private void detail(){
         if(selected==null||!selected.isFile()){selected=null;go(Screen.LIBRARY);return;}
-        File file=selected;heading(Documents.title(file),size(file.length())+" · In your Library");
+        File file=selected;
+        boolean wide=getResources().getConfiguration().orientation==Configuration.ORIENTATION_LANDSCAPE;
+        LinearLayout titleBlock=stack();
+        TextView documentTitle=text(Documents.title(file),wide?24:28,ink,true);
+        documentTitle.setLetterSpacing(-.03f);add(titleBlock,documentTitle,0);
+        add(titleBlock,text(size(file.length())+" · In your Library",14,muted,false),6);
         ImageView preview=image("PDF page preview");preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
-        LinearLayout frame=card(null); frame.addView(preview,new LinearLayout.LayoutParams(-1,dp(325)));add(body,frame,15);
+        LinearLayout frame=card(null);
+        int height=getResources().getConfiguration().screenHeightDp;
+        int previewHeight=wide?Math.max(92,Math.min(300,height-172)):Math.max(200,Math.min(400,height-374));
+        frame.setPadding(dp(10),dp(9),dp(10),dp(9));
+        frame.addView(preview,new LinearLayout.LayoutParams(-1,dp(previewHeight)));
+        if(wide){
+            LinearLayout split=row();split.setGravity(Gravity.TOP);
+            titleBlock.setPadding(0,dp(4),dp(16),0);
+            split.addView(titleBlock,new LinearLayout.LayoutParams(0,-2,2));
+            split.addView(frame,new LinearLayout.LayoutParams(0,-2,3));
+            add(body,split,0);
+        }else{add(body,titleBlock,0);add(body,frame,12);}
         TextView index=text("",14,muted,true);index.setGravity(Gravity.CENTER);
         LinearLayout nav=row();TextView previous=button("Previous",false,()->{if(page>0){page--;render();}});
         TextView next=button("Next",false,()->{if(page+1<pages){page++;render();}});
@@ -281,7 +297,7 @@ public class MainActivity extends ComponentActivity {
     private void result(){
         if(result==null||selected==null){go(Screen.COMPRESS);return;}
         Documents.Result r=result;boolean smaller=r.smaller(),hit=r.reached(),saved=savedResult!=null;
-        heading(saved?"Saved to Library":hit?"Target reached":smaller?"Above target":"No smaller copy",saved?"Original kept.":smaller?"Compare the pages before you keep the copy.":"The original is still the smaller or equal option.");
+        heading(saved?"Saved to Library":hit?"Target reached":smaller?"Above target":"No smaller copy",saved?"Original kept.":smaller?"Check both pages before keeping it.":"The original is still the smaller or equal option.");
         LinearLayout metrics=card(null);
         add(metrics,text(size(r.original)+(smaller?"  →  "+size(r.file.length()):""),23,ink,true),0);
         add(metrics,text("Target "+size(r.target)+(smaller&&!hit?" · "+size(r.file.length()-r.target)+" over":""),14,muted,false),7);
@@ -305,7 +321,7 @@ public class MainActivity extends ComponentActivity {
     }
     private LinearLayout compareTile(String label,File f){
         LinearLayout tile=card(null);TextView t=text(label,14,ink,true);t.setGravity(Gravity.CENTER);add(tile,t,0);
-        ImageView image=image(label+" page 1");image.setScaleType(ImageView.ScaleType.FIT_CENTER);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(-1,dp(124));a.topMargin=dp(8);tile.addView(image,a);
+        ImageView image=image(label+" page 1");image.setScaleType(ImageView.ScaleType.FIT_CENTER);LinearLayout.LayoutParams a=new LinearLayout.LayoutParams(-1,dp(getResources().getConfiguration().screenHeightDp<680?96:124));a.topMargin=dp(8);tile.addView(image,a);
         int generation=renderId;
         io.execute(()->{try{Bitmap b=Documents.preview(f,0,420);runOnUiThread(()->{if(generation==renderId&&!isFinishing())image.setImageBitmap(b);else b.recycle();});}
             catch(Exception e){runOnUiThread(()->{if(generation==renderId)image.setContentDescription(label+" unavailable");});}});
