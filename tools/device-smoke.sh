@@ -4,11 +4,15 @@ pk=com.scanwhirl.app.v3test
 mkdir -p evidence
 fixture=$(mktemp --suffix=.pdf)
 bash tools/check-pdf.sh "$fixture"
-trap 'rm -f "$fixture"; adb logcat -d -t 1200 >evidence/logcat.txt || true' EXIT
+trap 'rc=$?; if ((rc)); then adb exec-out screencap -p >evidence/99-failed-state.png || true; fi; rm -f "$fixture"; adb logcat -d -t 1200 >evidence/logcat.txt || true' EXIT
 adb install -r "$1"
 adb shell pm clear "$pk"
 adb shell am start -W "$pk/org.scanwhirl.app.MainActivity"
-dump() { adb shell uiautomator dump /sdcard/sw-window.xml >/dev/null; adb pull /sdcard/sw-window.xml evidence/window.xml >/dev/null; }
+dump() {
+  adb shell rm -f /sdcard/sw-window.xml >/dev/null 2>&1 || return 1
+  adb shell uiautomator dump /sdcard/sw-window.xml >/dev/null 2>&1 || return 1
+  adb pull /sdcard/sw-window.xml evidence/window.xml >/dev/null 2>&1
+}
 locate() {
   python3 - "$1" <<'PY'
 import re,sys,xml.etree.ElementTree as E
@@ -21,7 +25,7 @@ else:
 PY
 }
 require() {
-  for try in {1..7}; do dump; if result=$(locate "$1" 2>/dev/null); then echo "$result"; return; fi; sleep 1; done
+  for try in {1..7}; do dump || { sleep 1; continue; }; if result=$(locate "$1" 2>/dev/null); then echo "$result"; return; fi; sleep 1; done
   locate "$1"
 }
 tap() { local xy; xy=$(require "$1"); adb shell input tap $xy; }
@@ -32,14 +36,42 @@ adb shell mkdir -p /sdcard/Download
 adb push "$fixture" /sdcard/Download/Practice.pdf
 adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/Practice.pdf >/dev/null || true
 tap 'Import PDF'
-dump
-if ! locate 'Practice.pdf' >/dev/null 2>&1; then
-  if locate 'Show roots' >/dev/null 2>&1; then
-    tap 'Show roots'
-    tap Downloads
+visited_downloads=0
+visited_internal=0
+visited_download=0
+picked=0
+model=$(adb shell getprop ro.product.model | tr -d '\r')
+for try in {1..18}; do
+  dump || { sleep 1; continue; }
+  if xy=$(locate 'Practice.pdf' 2>/dev/null) || xy=$(locate 'Practice' 2>/dev/null); then
+    adb shell input tap $xy
+    picked=1
+    break
   fi
+  if [ "$visited_downloads" = 0 ] && xy=$(locate 'Downloads' 2>/dev/null); then
+    adb shell input tap $xy
+    visited_downloads=1
+  elif [ "$visited_download" = 0 ] && xy=$(locate 'Download' 2>/dev/null); then
+    adb shell input tap $xy
+    visited_download=1
+  elif [ "$visited_internal" = 0 ] && { xy=$(locate "$model" 2>/dev/null) || xy=$(locate 'Internal storage' 2>/dev/null); }; then
+    adb shell input tap $xy
+    visited_internal=1
+  elif xy=$(locate 'Show roots' 2>/dev/null) || xy=$(locate 'Open navigation drawer' 2>/dev/null); then
+    adb shell input tap $xy
+  fi
+  sleep 1
+done
+if [ "$picked" != 1 ]; then
+  python3 - <<'PY'
+import xml.etree.ElementTree as E
+for el in E.parse('evidence/window.xml').iter('node'):
+    text=el.get('text') or el.get('content-desc')
+    if text: print(text)
+PY
+  echo 'Fixture not visible in the Android file picker' >&2
+  exit 1
 fi
-tap 'Practice.pdf'
 require 'Share PDF' >/dev/null
 before=$(sha256sum "$fixture" | cut -d' ' -f1)
 imported=$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r' | cut -d' ' -f1)
