@@ -87,8 +87,9 @@ def shot(title, area, state='app', settle=.23):
     print('ATLAS SCREEN',name,flush=True)
 
 def reset():
-    shell('am','force-stop',PK)
-    shell('am','start','-W',ENTRY)
+    for pkg in (PK,'com.android.documentsui','com.google.android.documentsui','com.android.camera2'):
+        shell('am','force-stop',pkg,check=False)
+    shell('am','start','-W','-f','0x10008000',ENTRY)
     wait('Your documents',wait_for=18)
     hit=locate(dump(),['Switch to light theme'])
     if hit: coord(hit); wait('Switch to dark theme')
@@ -108,7 +109,8 @@ def hash_file(name):
 def pick(name, long=False, second=None):
     """Navigate actual Android DocumentsUI on the emulator, not through a test-only route."""
     used=set(); model=shell('getprop','ro.product.model')
-    for _ in range(17):
+    query='AtlasPhoto' if second else name.rsplit('.',1)[0]
+    for _ in range(20):
         nodes=dump()
         hit=locate(nodes,[name,name.rsplit('.',1)[0]])
         if hit:
@@ -117,18 +119,28 @@ def pick(name, long=False, second=None):
                 tap(second,second.rsplit('.',1)[0])
                 tap('Open','Select','Add','action_menu_select')
             return
-        for key, labels in [
-            ('browse',['Browse','Browse files']),
-            ('downloads',['Downloads']),
-            ('inside',[model,'Internal storage']),
-            ('download-folder',['Download']),
-            ('roots',['Show roots','Open navigation drawer','drawer_button']),
-            ('menu',['More options','More']),
-        ]:
-            hit=locate(nodes,labels)
-            if hit and key not in used:
-                coord(hit);used.add(key);break
-        time.sleep(.55)
+        if locate(nodes,['Sort by...','Show hidden files']):
+            press(4)
+            continue
+        root=locate(nodes,['Download'])
+        if root and 'direct-folder' not in used:
+            coord(root);used.add('direct-folder');continue
+        if 'query' not in used:
+            search=locate(nodes,['Search','Search files','action_menu_search','search'])
+            if search:
+                coord(search)
+                shell('input','text',query)
+                press(66)
+                used.add('query')
+                continue
+        browse=locate(nodes,['Browse','Browse files'])
+        if browse and 'browse' not in used:
+            coord(browse);used.add('browse');continue
+        downs=locate(nodes,['Downloads'])
+        if downs and 'downloads' not in used:
+            coord(downs);used.add('downloads');continue
+        scroll_view()
+        time.sleep(.35)
     raise AssertionError(f'Android picker did not show {name}; labels: {[(n.get("text"),n.get("content-desc")) for n in dump() if n.get("text") or n.get("content-desc")][:30]}')
 
 def identify_external(kind):
@@ -190,6 +202,7 @@ def stage():
             adb('push',str(f),HOME+'/'+name)
             shell('am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file://'+HOME+'/'+name,check=False)
     shell('truncate','-s','165000000',HOME+'/AtlasOversize.pdf')
+    shell('am','broadcast','-a','android.intent.action.MEDIA_SCANNER_SCAN_FILE','-d','file://'+HOME+'/AtlasOversize.pdf',check=False)
 
 def scenario(title, fn):
     print('ATLAS CASE',title,flush=True)
@@ -231,16 +244,15 @@ def pickers():
     shot('System share chooser','Share','system')
     press(4);wait('Share PDF')
 
-def errors():
-    for name, labels, title in [
-        ('AtlasDamaged.pdf',["Couldn’t read this PDF","Couldn't read this PDF","Couldn’t finish","Couldn't finish"],'Unreadable PDF recovery'),
-        ('AtlasOversize.pdf',['File is too large'],'Oversize PDF recovery'),
-    ]:
-        before=files(); tap('Import PDF');pick(name)
-        ensure(bool(wait(*labels,wait_for=30)),title+' shows an error.')
-        shot(title,'Import')
-        close_dialog();wait('Your documents')
-        ensure(files()==before,title+' created no Library file.')
+def file_error(name, labels, title):
+    before=files()
+    tap('Import PDF')
+    pick(name)
+    ensure(bool(wait(*labels,wait_for=30)),title+' shows an error.')
+    shot(title,'Import')
+    close_dialog()
+    wait('Your documents')
+    ensure(files()==before,title+' created no Library file.')
 
 def create_photos():
     before=files()
@@ -336,7 +348,6 @@ def cancel_compression():
 
 def deletion():
     before=files();tap('Practice');wait('PDF page 1 of 2')
-    scroll_view()
     tap('More actions');wait('Document actions')
     shot('Document actions menu','Viewer')
     tap('Delete from Library');wait('Delete this PDF?')
@@ -356,6 +367,9 @@ def themes():
     shot('Dark library','Library')
     tap('Tools');wait('Compress a PDF')
     shot('Dark tools','Tools')
+    tap('Compress a PDF');wait('Choose a PDF')
+    shot('Dark app dialog','Tools')
+    tap('Cancel')
     tap('Switch to light theme');wait('Switch to dark theme')
     shot('Tools back in light theme','Tools')
 
@@ -371,10 +385,13 @@ def empty_actions():
     ensure(any(x.endswith('.pdf') for x in last),'Reset happened only after other fictional journeys.')
 
 def main():
+    if shell('getprop','ro.kernel.qemu') != '1':raise RuntimeError('Atlas must run on a disposable Android emulator.')
     stage()
     for label, fn in [
         ('Library search',search),('PDF picker cancellation, export cancellation, and share chooser',pickers),
-        ('PDF input error cases',errors),('Multi-photo conversion and malformed photo',create_photos),
+        ('Damaged PDF handling',lambda:file_error('AtlasDamaged.pdf',["Couldn’t read this PDF","Couldn't read this PDF"],'Unreadable PDF recovery')),
+        ('Oversized PDF handling',lambda:file_error('AtlasOversize.pdf',['File is too large'],'Oversize PDF recovery')),
+        ('Multi-photo conversion and malformed photo',create_photos),
         ('Camera capture and cancellation',camera),('Compression input, full comparison, and no gain',compression),
         ('Compression cancellation',cancel_compression),('Theme navigation',themes),
         ('Document delete and keep',deletion),('Empty Library compression guard',empty_actions),

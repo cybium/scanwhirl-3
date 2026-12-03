@@ -127,7 +127,13 @@ public class MainActivity extends ComponentActivity {
         TextView word=text(route==Screen.LIBRARY||route==Screen.TOOLS?"SCANWHIRL":route==Screen.DETAIL?"PDF":"COMPRESS PDF",12,accent,true);
         word.setLetterSpacing(.10f);word.setPadding(dp(route==Screen.LIBRARY||route==Screen.TOOLS?0:12),0,0,0);grow(header,word);
         TextView theme=button(dark?"Light":"Dark",false,()->{dark=!dark;getPreferences(MODE_PRIVATE).edit().putBoolean("dark",dark).apply();render();});
-        theme.setContentDescription(dark?"Switch to light theme":"Switch to dark theme");header.addView(theme);add(root,header,0);
+        theme.setContentDescription(dark?"Switch to light theme":"Switch to dark theme");header.addView(theme);
+        if(route==Screen.DETAIL){
+            TextView more=button("⋯",false,this::detailsMenu);
+            more.setContentDescription("More actions");more.setMinWidth(dp(48));more.setTextSize(19);
+            LinearLayout.LayoutParams right=new LinearLayout.LayoutParams(-2,-2);right.setMarginStart(dp(7));header.addView(more,right);
+        }
+        add(root,header,0);
         ScrollView sc=new ScrollView(this);sc.setFillViewport(false);sc.setClipToPadding(false);
         root.addView(sc,new LinearLayout.LayoutParams(-1,0,1));body=stack();body.setPadding(dp(18),dp(8),dp(18),dp(20));sc.addView(body);
         bar=stack();bar.setPadding(dp(14),dp(8),dp(14),dp(9));bar.setBackground(shape(paper,stroke,0));add(root,bar,0);
@@ -213,7 +219,7 @@ public class MainActivity extends ComponentActivity {
         List<File> files=docs.list();
         if(files.isEmpty()){message("Add a PDF first","Import one from your phone, then return to Compress.");return;}
         String[] list=files.stream().map(Documents::title).toArray(String[]::new);
-        new AlertDialog.Builder(this).setTitle("Choose a PDF").setItems(list,(a,b)->{
+        new AlertDialog.Builder(this,dialogTheme()).setTitle("Choose a PDF").setItems(list,(a,b)->{
             if(compression){selected=files.get(b);detailBack=Screen.TOOLS;target="";go(Screen.COMPRESS);}else open(files.get(b),route);
         }).setNegativeButton("Cancel",null).show();
     }
@@ -266,7 +272,6 @@ public class MainActivity extends ComponentActivity {
                 imageStage.setVisibility(View.GONE);index.setVisibility(View.GONE);previous.setVisibility(View.GONE);next.setVisibility(View.GONE);
                 fallback.setText("This PDF could not be previewed. The original is unchanged.");}});}
         });
-        LinearLayout knobs=row();spacePair(knobs,button("Compress",false,()->{target="";go(Screen.COMPRESS);}),button("More actions",false,this::detailsMenu));add(body,knobs,16);
         LinearLayout actions=row();spacePair(actions,button("Save a copy",false,()->export(file)),button("Share PDF",true,()->share(file)));add(bar,actions,0);
     }
     private void showPageButtons(View p,View n,int total,int index){
@@ -277,11 +282,13 @@ public class MainActivity extends ComponentActivity {
     private ImageView image(String label){ImageView i=new ImageView(this);i.setContentDescription(label);i.setAdjustViewBounds(true);return i;}
     private void detailsMenu(){
         File f=selected;
-        new AlertDialog.Builder(this).setTitle("Document actions").setItems(new String[]{"Delete from Library"},(d,i)->
-            new AlertDialog.Builder(this).setTitle("Delete this PDF?").setMessage("This removes the Library copy. Copies saved elsewhere are not affected.")
+        new AlertDialog.Builder(this,dialogTheme()).setTitle("Document actions").setItems(new String[]{"Compress PDF","Delete from Library"},(d,i)->{
+            if(i==0){target="";go(Screen.COMPRESS);return;}
+            new AlertDialog.Builder(this,dialogTheme()).setTitle("Delete this PDF?").setMessage("This removes the Library copy. Copies saved elsewhere are not affected.")
                 .setNegativeButton("Keep file",null).setPositiveButton("Delete",(a,b)->{
                     if(f.delete()){selected=null;go(Screen.LIBRARY);}else message("Couldn’t delete PDF","The file has not changed.");
-                }).show()).setNegativeButton("Cancel",null).show();
+                }).show();
+        }).setNegativeButton("Cancel",null).show();
     }
     private void compress(){
         if(selected==null){go(Screen.TOOLS);return;}
@@ -306,7 +313,7 @@ public class MainActivity extends ComponentActivity {
     private void result(){
         if(result==null||selected==null){go(Screen.COMPRESS);return;}
         Documents.Result r=result;boolean smaller=r.smaller(),hit=r.reached(),saved=savedResult!=null;
-        heading(saved?"Saved to Library":hit?"Target reached":smaller?"Above target":"No smaller copy",saved?"Original kept.":smaller?"Check both pages before keeping it.":"The original is still the smaller or equal option.");
+        heading(saved?"Saved to Library":hit?"Target reached":smaller?"Above target":"No smaller copy",saved?"Original kept.":smaller?"Compare previews before saving.":"The original is still the smaller or equal option.");
         LinearLayout metrics=card(null);
         add(metrics,text(size(r.original)+(smaller?"  →  "+size(r.file.length()):""),23,ink,true),0);
         add(metrics,text("Target "+size(r.target)+(smaller&&!hit?" · "+size(r.file.length()-r.target)+" over":""),14,muted,false),7);
@@ -336,7 +343,7 @@ public class MainActivity extends ComponentActivity {
             catch(Exception e){runOnUiThread(()->{if(generation==renderId)image.setContentDescription(label+" unavailable");});}});
         action(tile,()->run("Opening page…",()->Documents.preview(f,0,1700),bm->{
             ImageView full=image(label+" page 1");full.setImageBitmap(bm);full.setScaleType(ImageView.ScaleType.FIT_CENTER);
-            AlertDialog dialog=new AlertDialog.Builder(this).setTitle(label+" · Page 1").setView(full).setPositiveButton("Close",null).create();
+            AlertDialog dialog=new AlertDialog.Builder(this,dialogTheme()).setTitle(label+" · Page 1").setView(full).setPositiveButton("Close",null).create();
             dialog.setOnDismissListener(d->{full.setImageDrawable(null);bm.recycle();});dialog.show();
         }));
         return tile;
@@ -390,7 +397,7 @@ public class MainActivity extends ComponentActivity {
     private <T> void runCancelable(String title,CancelableJob<T> worker,Done<T> done,boolean canCancel){
         if(busy)return;busy=true;
         AtomicBoolean canceled=new AtomicBoolean();
-        ProgressDialog progress=new ProgressDialog(this);progress.setMessage(title);progress.setCancelable(false);
+        ProgressDialog progress=new ProgressDialog(this,dialogTheme());progress.setMessage(title);progress.setCancelable(false);
         if(canCancel){
             progress.setButton(DialogInterface.BUTTON_NEGATIVE,"Cancel",(dialog,which)->{});
             progress.setOnShowListener(ignored->progress.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener(v->{
@@ -416,7 +423,8 @@ public class MainActivity extends ComponentActivity {
             });
         });
     }
-    private void message(String title,String body){new AlertDialog.Builder(this).setTitle(title).setMessage(body).setPositiveButton("OK",null).show();}
+    private int dialogTheme(){return dark?android.R.style.Theme_Material_Dialog_Alert:android.R.style.Theme_Material_Light_Dialog_Alert;}
+    private void message(String title,String body){new AlertDialog.Builder(this,dialogTheme()).setTitle(title).setMessage(body).setPositiveButton("OK",null).show();}
     static String size(long bytes){
         NumberFormat n=NumberFormat.getNumberInstance(Locale.getDefault());n.setMaximumFractionDigits(1);
         if(bytes>=1_000_000)return n.format(bytes/1_000_000d)+" MB";

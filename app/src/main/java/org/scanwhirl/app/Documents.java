@@ -95,7 +95,8 @@ final class Documents {
         ParcelFileDescriptor fd=ParcelFileDescriptor.open(file,ParcelFileDescriptor.MODE_READ_ONLY);
         try{return new PdfRenderer(fd);}
         catch(SecurityException|IllegalArgumentException e){fd.close();throw new LockedOrUnreadable();}
-        catch(IOException|RuntimeException e){fd.close();throw e;}
+        catch(IOException e){fd.close();throw new LockedOrUnreadable();}
+        catch(RuntimeException e){fd.close();throw e;}
     }
     static int pageCount(File f)throws IOException {
         try(PdfRenderer p=open(f)){return p.getPageCount();}
