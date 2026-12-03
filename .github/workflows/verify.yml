@@ -34,6 +34,12 @@ jobs:
       - run: bash tools/check-pdf.sh
       - run: gradle :app:assembleDebug :app:lintDebug --console=plain
       - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: scanwhirl-lint
+          path: app/build/reports/lint-results-debug.*
+          if-no-files-found: ignore
+      - uses: actions/upload-artifact@v4
         with:
           name: scanwhirl-3-debug
           path: app/build/outputs/apk/debug/app-debug.apk

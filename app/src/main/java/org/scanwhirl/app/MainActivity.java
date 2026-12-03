@@ -13,6 +13,8 @@ import android.text.InputType;
 import android.view.*;
 import android.view.inputmethod.InputMethodManager;
 import android.widget.*;
+import androidx.activity.ComponentActivity;
+import androidx.activity.OnBackPressedCallback;
 import androidx.core.content.FileProvider;
 import androidx.core.graphics.Insets;
 import androidx.core.view.ViewCompat;
@@ -27,7 +29,7 @@ import java.util.concurrent.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.BooleanSupplier;
 
-public class MainActivity extends Activity {
+public class MainActivity extends ComponentActivity {
     private static final int PICK_PDF=1,PICK_IMAGES=2,TAKE_PHOTO=3,SAVE=4;
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private enum Screen{LIBRARY,TOOLS,DETAIL,COMPRESS,RESULT}
@@ -41,12 +43,16 @@ public class MainActivity extends Activity {
     private String search="", target="";
     private int ink, muted, bg, paper, stroke, accent, onAccent, mint, mintInk;
     private int renderId=0;
+    private final OnBackPressedCallback routeBack=new OnBackPressedCallback(false){
+        @Override public void handleOnBackPressed(){back();}
+    };
     interface Job<T>{T run() throws Exception;}
     interface CancelableJob<T>{T run(BooleanSupplier canceled) throws Exception;}
     interface Done<T>{void show(T result);}
 
     @Override public void onCreate(Bundle b){
         super.onCreate(b);
+        getOnBackPressedDispatcher().addCallback(this,routeBack);
         docs=new Documents(this);
         dark=getPreferences(MODE_PRIVATE).getBoolean("dark",
                 (getResources().getConfiguration().uiMode&Configuration.UI_MODE_NIGHT_MASK)==Configuration.UI_MODE_NIGHT_YES);
@@ -104,7 +110,7 @@ public class MainActivity extends Activity {
         });
     }
     private void render(){
-        renderId++;palette();root=stack();root.setBackgroundColor(bg);root.setFocusableInTouchMode(true);
+        routeBack.setEnabled(route!=Screen.LIBRARY);renderId++;palette();root=stack();root.setBackgroundColor(bg);root.setFocusableInTouchMode(true);
         setContentView(root);
         ViewCompat.setOnApplyWindowInsetsListener(root,(v,i)->{
             Insets b=i.getInsets(WindowInsetsCompat.Type.systemBars()|WindowInsetsCompat.Type.displayCutout());
@@ -400,8 +406,8 @@ public class MainActivity extends Activity {
             case COMPRESS: go(detailBack==Screen.TOOLS?Screen.TOOLS:Screen.DETAIL);break;
             case DETAIL: selected=null;go(detailBack);break;
             case TOOLS: go(Screen.LIBRARY);break;
-            default: super.onBackPressed();
+            default: finishAfterTransition();
         }
     }
-    @Override public void onBackPressed(){back();}
+
 }
