@@ -119,6 +119,7 @@ def pick(name, long=False, second=None):
             coord(hit,long=long)
             if second:
                 tap(second,prefix=True)
+            if long:
                 tap('Open','Select','Add','action_menu_select')
             return
         if locate(nodes,['Sort by...','Show hidden files']):
@@ -202,7 +203,7 @@ def image(seed):
 def stage():
     with tempfile.TemporaryDirectory() as tmp:
         inputs={
-            'AtlasTiny.pdf':pdf(),
+            'AtlasTiny.pdf':pdf(), 'AtlasDelete.pdf':pdf(),
             'AtlasCancel.pdf':pdf(pages=44,many_marks=True),
             'AtlasDamaged.pdf':b'%PDF-1.7\n intentionally broken fictional data\n',
             'AtlasPhotoA.png':image(0),'AtlasPhotoB.png':image(1),
@@ -278,7 +279,9 @@ def create_photos():
     after=files()
     ensure(sum(x.startswith('Photos ') for x in set(after)-set(before))==1,'Two selected photos produced one two-page document.')
     tap('Back'); wait('Your documents')
-    before=files();tap('Photos to PDF');pick('AtlasBroken.png')
+
+def broken_photo():
+    before=files();tap('Photos to PDF');pick('AtlasBroken.png',long=True)
     wait("Couldn’t finish","Couldn't finish",wait_for=20)
     shot('Unreadable photo recovery','Photos')
     close_dialog();wait('Your documents')
@@ -334,7 +337,7 @@ def compression():
     tap('Close');tap('Try another size');wait('Compress PDF')
     ensure(bool(wait('Compress PDF')),'Retry returns to the size form.')
     tap('Back');wait('Tools')
-    tap('Import PDF');pick('AtlasTiny.pdf');wait('PDF page 1 of 1')
+    tap('Import PDF','Import a PDF');pick('AtlasTiny.pdf');wait('PDF page 1 of 1')
     tap('Back');wait('Your documents')
     tap('Tools');tap('Compress a PDF');tap('AtlasTiny')
     tap('Target size in kilobytes');clear_input('1')
@@ -358,16 +361,10 @@ def cancel_compression():
     shot('Compression canceled returns to settings','Compression')
 
 def deletion():
+    tap('Import PDF');pick('AtlasDelete.pdf')
+    wait('PDF page 1 of 1')
+    tap('Save a copy');tap('Save');wait('Share PDF')
     before=files()
-    tap('Search documents');clear_input('Practice')
-    for _ in range(5):
-        found=locate(dump(),['Practice'])
-        if found:
-            coord(found)
-            break
-        scroll_view()
-    else: raise AssertionError('Fixture is not visible after scrolling Library search.')
-    wait('PDF page 1 of 2')
     tap('More actions');wait('Document actions')
     shot('Document actions menu','Viewer')
     tap('Delete from Library');wait('Delete this PDF?')
@@ -377,8 +374,8 @@ def deletion():
     tap('More actions');tap('Delete from Library');tap('Delete')
     wait('Your documents')
     after=files()
-    ensure('Practice.pdf' not in after and len(after)==len(before)-1,'Delete removes only the selected Library file.')
-    external=shell('find',HOME,'/sdcard/Documents','-maxdepth','2','-type','f','-name','Practice*.pdf',check=False).splitlines()
+    ensure('AtlasDelete.pdf' not in after and len(after)==len(before)-1,'Delete removes only the selected Library file.')
+    external=shell('find',HOME,'/sdcard/Documents','-maxdepth','2','-type','f','-name','AtlasDelete*.pdf',check=False).splitlines()
     ensure(len(external)>=2,'Exported and source copies remain outside the Library.')
     shot('Library after protected deletion','Library')
 
@@ -411,7 +408,7 @@ def main():
         ('Library search',search),('PDF picker cancellation, export cancellation, and share chooser',pickers),
         ('Damaged PDF handling',lambda:file_error('AtlasDamaged.pdf',["Couldn’t read this PDF","Couldn't read this PDF"],'Unreadable PDF recovery')),
         ('Oversized PDF handling',lambda:file_error('AtlasOversize.pdf',['File is too large'],'Oversize PDF recovery')),
-        ('Multi-photo conversion and malformed photo',create_photos),
+        ('Multi-photo conversion',create_photos),('Malformed photo handling',broken_photo),
         ('Camera capture and cancellation',camera),('Compression input, full comparison, and no gain',compression),
         ('Compression cancellation',cancel_compression),('Theme navigation',themes),
         ('Document delete and keep',deletion),('Empty Library compression guard',empty_actions),
