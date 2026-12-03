@@ -298,13 +298,22 @@ public class MainActivity extends ComponentActivity {
         EditText field=new EditText(this);field.setText(target);field.setSingleLine();field.setInputType(InputType.TYPE_CLASS_NUMBER);
         field.setContentDescription("Target size in kilobytes");field.setHint("e.g. 500");field.setTextColor(ink);field.setHintTextColor(muted);
         field.setPadding(dp(14),dp(11),dp(14),dp(11));field.setBackground(shape(paper,stroke,13));add(body,field,8);
+        TextView error=text("",14,color(dark?"#ffb4a9":"#9d291f"),true);
+        error.setVisibility(View.GONE);
+        error.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        add(body,error,8);
+        field.addTextChangedListener(new TextWatcher(){
+            public void beforeTextChanged(CharSequence s,int start,int count,int after){}
+            public void onTextChanged(CharSequence s,int start,int before,int count){error.setVisibility(View.GONE);}
+            public void afterTextChanged(Editable s){}
+        });
         add(body,text("The copy is image-only. Searchable text, links and forms aren’t carried over. Check readability before keeping it.",14,muted,false),13);
         add(bar,button("Find a smaller copy",true,()->{
             target=field.getText().toString().trim(); long kb;
             try{kb=Long.parseLong(target);if(kb<1||kb>150000)throw new NumberFormatException();}
-            catch(NumberFormatException e){field.setError("Enter a whole number from 1 to 150,000.");field.requestFocus();return;}
+            catch(NumberFormatException e){hideKeyboard();error.setText("Enter a whole number from 1 to 150,000.");error.setVisibility(View.VISIBLE);return;}
             File original=selected;long bytes=kb*1000;
-            if(bytes>=original.length()){field.setError("Your original already fits this target.");return;}
+            if(bytes>=original.length()){hideKeyboard();error.setText("Your original already fits this target.");error.setVisibility(View.VISIBLE);return;}
             hideKeyboard();
             runCancelable("Making a smaller copy…",canceled->docs.compress(original,bytes,canceled),
                     r->{dropResult();result=r;savedResult=null;go(Screen.RESULT);},true);

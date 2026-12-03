@@ -70,7 +70,14 @@ final class Documents {
             return dst;
         } finally { if(stage.exists())stage.delete(); }
     }
+    private long reportedSize(Uri uri){
+        try(Cursor c=resolver.query(uri,new String[]{OpenableColumns.SIZE},null,null,null)){
+            if(c!=null&&c.moveToFirst()&&!c.isNull(0))return c.getLong(0);
+        }catch(RuntimeException ignored){}
+        return -1;
+    }
     File importPdf(Uri source)throws IOException {
+        if(reportedSize(source)>MAX_INPUT)throw new InputTooLarge();
         File work=temp();
         try{
             try(InputStream in=resolver.openInputStream(source);OutputStream out=new FileOutputStream(work)){

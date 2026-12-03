@@ -108,15 +108,17 @@ def hash_file(name):
 
 def pick(name, long=False, second=None):
     """Navigate actual Android DocumentsUI on the emulator, not through a test-only route."""
-    used=set(); model=shell('getprop','ro.product.model')
+    used=set()
     query='AtlasPhoto' if second else name.rsplit('.',1)[0]
     for _ in range(20):
         nodes=dump()
-        hit=locate(nodes,[name,name.rsplit('.',1)[0]])
+        hit=locate(nodes,[name],prefix=True)
+        if hit and hit[0].get('resource-id','').endswith('search_src_text'):
+            hit=None
         if hit:
             coord(hit,long=long)
             if second:
-                tap(second,second.rsplit('.',1)[0])
+                tap(second,prefix=True)
                 tap('Open','Select','Add','action_menu_select')
             return
         if locate(nodes,['Sort by...','Show hidden files']):
@@ -125,6 +127,13 @@ def pick(name, long=False, second=None):
         root=locate(nodes,['Download'])
         if root and 'direct-folder' not in used:
             coord(root);used.add('direct-folder');continue
+        if 'query' in used and 'suggestion' not in used:
+            suggestion=locate([n for n in nodes if 'search_src_text' not in n.get('resource-id','')],[query])
+            if suggestion and any('history' in v.casefold() for n in nodes for v in attrs(n)):
+                coord(suggestion)
+                used.add('suggestion')
+                time.sleep(.8)
+                continue
         if 'query' not in used:
             search=locate(nodes,['Search','Search files','action_menu_search','search'])
             if search:
@@ -161,7 +170,7 @@ def scroll_view():
 def close_dialog():
     tap('OK','Close','Cancel');time.sleep(.25)
 
-def pdf(pages=1,pad=1700):
+def pdf(pages=1,pad=1700,many_marks=False):
     objects=[b'<< /Type /Catalog /Pages 2 0 R >>',b'']
     kids=[]
     for i in range(pages):
@@ -169,6 +178,8 @@ def pdf(pages=1,pad=1700):
         objects.append(f'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents {page_object+1} 0 R >>'.encode())
         payload=(f'.06 .25 .22 rg 46 710 503 62 re f\n.20 .22 .24 rg 48 {640-i%7} 390 5 re f\n' +
                  ''.join(f'48 {580-j*17} {290+(j*7)%170} 1 re f\n' for j in range(22))).encode()
+        if many_marks:
+            payload+=b''.join(f'{.1+(j%7)*.1:.1f} .2 .25 rg {45+(j*53+i*7)%500} {80+(j*97+i*13)%630} 5 4 re f\n'.encode().replace(b'\\n',b'\n') for j in range(9000))
         objects.append(f'<< /Length {len(payload)} >>\nstream\n'.encode()+payload+b'endstream')
     objects[1]=f'<< /Type /Pages /Count {pages} /Kids [{" ".join(kids)}] >>'.encode()
     out=bytearray(b'%PDF-1.4\n%'+b'x'*pad+b'\n'); offsets=[0]
@@ -192,7 +203,7 @@ def stage():
     with tempfile.TemporaryDirectory() as tmp:
         inputs={
             'AtlasTiny.pdf':pdf(),
-            'AtlasCancel.pdf':pdf(pages=34),
+            'AtlasCancel.pdf':pdf(pages=44,many_marks=True),
             'AtlasDamaged.pdf':b'%PDF-1.7\n intentionally broken fictional data\n',
             'AtlasPhotoA.png':image(0),'AtlasPhotoB.png':image(1),
             'AtlasBroken.png':b'fictional malformed image',
@@ -312,7 +323,7 @@ def compression():
     shot('Compression input','Compression')
     tap('Find a smaller copy');time.sleep(.6)
     shot('Compression invalid target','Compression')
-    hit=locate(dump(),['Enter a whole number from 1 to 150,000.'])
+    hit=wait('Enter a whole number from 1 to 150,000.')
     ensure(bool(hit),'Empty target is rejected with a visible error.')
     tap('Target size in kilobytes');clear_input('1')
     tap('Find a smaller copy');wait('Above target',wait_for=30)
@@ -334,7 +345,7 @@ def compression():
 
 def cancel_compression():
     tap('Import PDF');pick('AtlasCancel.pdf')
-    wait('PDF page 1 of 34',wait_for=27)
+    wait('PDF page 1 of 44',wait_for=35)
     tap('Back');wait('Your documents')
     before=files()
     tap('Tools');tap('Compress a PDF');tap('AtlasCancel')
@@ -342,12 +353,21 @@ def cancel_compression():
     coord(wait('Find a smaller copy'))
     shot('Compression running','Compression',settle=.26)
     tap('Cancel',wait_for=12)
-    wait('Find a smaller copy',wait_for=25)
+    wait('Find a smaller copy',wait_for=30)
     ensure(files()==before,'Canceled compression publishes no copy.')
     shot('Compression canceled returns to settings','Compression')
 
 def deletion():
-    before=files();tap('Practice');wait('PDF page 1 of 2')
+    before=files()
+    tap('Search documents');clear_input('Practice')
+    for _ in range(5):
+        found=locate(dump(),['Practice'])
+        if found:
+            coord(found)
+            break
+        scroll_view()
+    else: raise AssertionError('Fixture is not visible after scrolling Library search.')
+    wait('PDF page 1 of 2')
     tap('More actions');wait('Document actions')
     shot('Document actions menu','Viewer')
     tap('Delete from Library');wait('Delete this PDF?')
