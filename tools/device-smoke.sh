@@ -18,7 +18,7 @@ locate() {
 import re,sys,xml.etree.ElementTree as E
 label=sys.argv[1]
 for n in E.parse('evidence/window.xml').iter('node'):
-    if label in (n.get('text'),n.get('content-desc')):
+    if label.casefold() in ((n.get('text') or '').casefold(),(n.get('content-desc') or '').casefold()):
         x,y,a,b=map(int,re.findall(r'\d+',n.get('bounds'))); print((x+a)//2,(y+b)//2); break
 else:
     raise SystemExit("Not visible: "+label)
