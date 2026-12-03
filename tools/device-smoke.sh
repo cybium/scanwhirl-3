@@ -28,11 +28,31 @@ tap() { local xy; xy=$(require "$1"); adb shell input tap $xy; }
 ss() { adb exec-out screencap -p >"evidence/$1.png"; }
 require 'Start with a scan' >/dev/null
 ss 01-empty-light
-adb shell am force-stop "$pk"
-adb shell run-as "$pk" mkdir -p files/documents
-adb shell -T "run-as $pk sh -c 'cat > files/documents/Practice.pdf'" <"$fixture"
-before=$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r')
-adb shell am start -W "$pk/org.scanwhirl.app.MainActivity"
+adb shell mkdir -p /sdcard/Download
+adb push "$fixture" /sdcard/Download/Practice.pdf
+adb shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/Practice.pdf >/dev/null || true
+tap 'Import PDF'
+dump
+if ! locate 'Practice.pdf' >/dev/null 2>&1; then
+  if locate 'Show roots' >/dev/null 2>&1; then
+    tap 'Show roots'
+    tap Downloads
+  fi
+fi
+tap 'Practice.pdf'
+require 'Share PDF' >/dev/null
+before=$(sha256sum "$fixture" | cut -d' ' -f1)
+imported=$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r' | cut -d' ' -f1)
+test "$imported" = "$before"
+ss 09-imported
+tap 'Save a copy'
+tap 'Save'
+require 'Share PDF' >/dev/null
+copied=$(adb shell 'find /sdcard/Download /sdcard/Documents -maxdepth 2 -type f -name "*.pdf" 2>/dev/null || true' | tr -d '\r' | grep -v -x '/sdcard/Download/Practice.pdf' | head -1 || true)
+test -n "$copied"
+saved=$(adb shell "sha256sum \"$copied\"" | tr -d '\r' | cut -d' ' -f1)
+test "$saved" = "$before"
+tap 'Back'
 require Practice >/dev/null
 ss 02-library
 tap Tools
@@ -50,7 +70,7 @@ ss 04-missed-target
 tap 'Keep this copy'
 require 'Saved to Library' >/dev/null
 test "$(adb shell run-as "$pk" ls files/documents | tr -d '\r' | wc -l)" -eq 2
-test "$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r')" = "$before"
+test "$(adb shell run-as "$pk" sha256sum files/documents/Practice.pdf | tr -d '\r' | cut -d' ' -f1)" = "$before"
 ss 05-kept-copy
 tap 'Open PDF'
 require 'Share PDF' >/dev/null
@@ -71,4 +91,4 @@ adb shell settings put system user_rotation 0
 adb shell settings put system font_scale 2.0
 sleep 3
 ss 08-large-text
-echo 'Device passed: launch, library, tools, target miss preserves originals, keep copy, open copy, theme, rotation.'
+echo 'Device passed: real import and export (matching bytes), library, tools, target miss preserves originals, keep copy, open copy, theme, rotation.'

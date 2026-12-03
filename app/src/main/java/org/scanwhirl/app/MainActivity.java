@@ -229,7 +229,7 @@ public class MainActivity extends ComponentActivity {
         ImageView preview=image("PDF page preview");preview.setScaleType(ImageView.ScaleType.FIT_CENTER);
         LinearLayout frame=card(null);
         int height=getResources().getConfiguration().screenHeightDp;
-        int previewHeight=wide?Math.max(92,Math.min(300,height-172)):Math.max(200,Math.min(400,height-374));
+        int previewHeight=wide?Math.max(92,Math.min(300,height-192)):Math.max(200,Math.min(400,height-374));
         frame.setPadding(dp(10),dp(9),dp(10),dp(9));
         frame.addView(preview,new LinearLayout.LayoutParams(-1,dp(previewHeight)));
         if(wide){
@@ -242,7 +242,7 @@ public class MainActivity extends ComponentActivity {
         TextView index=text("",14,muted,true);index.setGravity(Gravity.CENTER);
         LinearLayout nav=row();TextView previous=button("Previous",false,()->{if(page>0){page--;render();}});
         TextView next=button("Next",false,()->{if(page+1<pages){page++;render();}});
-        grow(nav,previous);grow(nav,index);grow(nav,next);add(body,nav,10);
+        grow(nav,previous);grow(nav,index);grow(nav,next);if(wide)add(titleBlock,nav,8);else add(body,nav,10);
         TextView fallback=text("",14,muted,false);add(body,fallback,5);
         int generation=renderId, wanted=page;
         io.execute(()->{

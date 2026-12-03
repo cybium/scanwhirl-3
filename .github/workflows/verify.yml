@@ -9,6 +9,10 @@ on:
         description: Run emulator journeys
         type: boolean
         default: true
+      test_recipient_certificate:
+        description: Optional public CMS certificate for an encrypted test handoff
+        type: string
+        required: false
 permissions:
   contents: read
 concurrency:
@@ -67,3 +71,26 @@ jobs:
           path: evidence/*.png
           if-no-files-found: ignore
           retention-days: 7
+      - name: Encrypt the exact tested APK for private handoff
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.device && inputs.test_recipient_certificate != '' }}
+        env:
+          RECIPIENT_CERTIFICATE: ${{ inputs.test_recipient_certificate }}
+        run: |
+          set -euo pipefail
+          cert="$(mktemp)"
+          trap 'rm -f "$cert"' EXIT
+          base64 --decode <<<"$RECIPIENT_CERTIFICATE" >"$cert"
+          openssl x509 -in "$cert" -noout -checkend 0
+          apk=app/build/outputs/apk/debug/app-debug.apk
+          openssl cms -encrypt -binary -aes256 -in "$apk" -outform DER -out ScanWhirl-test.apk.cms "$cert"
+          sha256sum "$apk" | awk '{print $1}' > ScanWhirl-test.apk.sha256
+      - name: Retain encrypted handoff for the recipient
+        uses: actions/upload-artifact@v4
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.device && inputs.test_recipient_certificate != '' }}
+        with:
+          name: scanwhirl-encrypted-test-handoff
+          path: |
+            ScanWhirl-test.apk.cms
+            ScanWhirl-test.apk.sha256
+          if-no-files-found: error
+          retention-days: 3

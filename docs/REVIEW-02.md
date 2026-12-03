@@ -1,0 +1,3 @@
+# Review 2 (Android 16, 320 dp portrait)
+
+GitHub Actions run 47054729842 / a3bb714 passed. Reviewed eight native frames again. The missed-target screen now fits the whole comparison and both actions. Larger Back button and short viewer label work at 200% text. Landscape now uses the available width and shows the page, but the lower page edge still touches the dock. Shorten that landscape preview and put its pager beside the page. The second pass only seeded a PDF in app storage: add a third pass through Android's actual open and create pickers and verify byte equality. The optional encrypted handoff keeps the exact tested APK private without a second build or a private source repository. The certificate is for artifact encryption, not Android signing.
