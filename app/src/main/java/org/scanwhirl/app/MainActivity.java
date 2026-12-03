@@ -24,6 +24,8 @@ import java.text.DateFormat;
 import java.text.NumberFormat;
 import java.util.*;
 import java.util.concurrent.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.function.BooleanSupplier;
 
 public class MainActivity extends Activity {
     private static final int PICK_PDF=1,PICK_IMAGES=2,TAKE_PHOTO=3,SAVE=4;
@@ -40,6 +42,7 @@ public class MainActivity extends Activity {
     private int ink, muted, bg, paper, stroke, accent, onAccent, mint, mintInk;
     private int renderId=0;
     interface Job<T>{T run() throws Exception;}
+    interface CancelableJob<T>{T run(BooleanSupplier canceled) throws Exception;}
     interface Done<T>{void show(T result);}
 
     @Override public void onCreate(Bundle b){
@@ -143,6 +146,7 @@ public class MainActivity extends Activity {
         TextView lib=button("Library",false,()->go(Screen.LIBRARY));lib.setSelected(route==Screen.LIBRARY);grow(nav,lib);
         TextView scan=button("Scan",true,this::capture);LinearLayout.LayoutParams middle=new LinearLayout.LayoutParams(0,-2,1);middle.setMargins(dp(7),0,dp(7),0);nav.addView(scan,middle);
         TextView tool=button("Tools",false,()->go(Screen.TOOLS));tool.setSelected(route==Screen.TOOLS);grow(nav,tool);
+        for(TextView tab:new TextView[]{lib,scan,tool}){tab.setTextSize(13);tab.setPadding(dp(6),dp(9),dp(6),dp(9));}
         if(route==Screen.LIBRARY)lib.setTextColor(ink);if(route==Screen.TOOLS)tool.setTextColor(ink);
         add(bar,nav,0);
     }
@@ -172,6 +176,7 @@ public class MainActivity extends Activity {
         for(File f:files){
             if(!Documents.title(f).toLowerCase(Locale.ROOT).contains(q))continue;
             matches++;
+            if(matches>60)continue;
             LinearLayout r=row();r.setMinimumHeight(dp(66));r.setPadding(dp(11),dp(9),dp(10),dp(9));r.setBackground(shape(paper,stroke,13));
             TextView badge=text("PDF",11,mintInk,true);badge.setGravity(Gravity.CENTER);badge.setBackground(shape(mint,0,9));r.addView(badge,new LinearLayout.LayoutParams(dp(42),dp(43)));
             LinearLayout names=stack();names.setPadding(dp(11),0,dp(6),0);
@@ -180,6 +185,7 @@ public class MainActivity extends Activity {
             grow(r,names);r.addView(text("›",22,accent,false));action(r,()->open(f,Screen.LIBRARY));add(list,r,7);
         }
         count.setText(matches+" "+(matches==1?"PDF":"PDFs"));
+        if(matches>60)add(list,text("Showing the newest 60. Search to find older files.",14,muted,false),14);
         if(matches==0){
             LinearLayout empty=card(null);add(empty,text(q.isEmpty()?"Start with a scan":"No matching documents",17,ink,true),0);
             add(empty,text(q.isEmpty()?"Use Scan below, or import a PDF you already have.":"Try a different name.",14,muted,false),8);add(list,empty,7);
@@ -262,7 +268,8 @@ public class MainActivity extends Activity {
             File original=selected;long bytes=kb*1000;
             if(bytes>=original.length()){field.setError("Your original already fits this target.");return;}
             hideKeyboard();
-            run("Making a smaller copy…",()->docs.compress(original,bytes),r->{dropResult();result=r;savedResult=null;go(Screen.RESULT);});
+            runCancelable("Making a smaller copy…",canceled->docs.compress(original,bytes,canceled),
+                    r->{dropResult();result=r;savedResult=null;go(Screen.RESULT);},true);
         }),0);
     }
     private void result(){
@@ -347,15 +354,30 @@ public class MainActivity extends Activity {
         }
     }
     private <T> void run(String title,Job<T> worker,Done<T> done){
+        runCancelable(title,canceled->worker.run(),done,false);
+    }
+    private <T> void runCancelable(String title,CancelableJob<T> worker,Done<T> done,boolean canCancel){
         if(busy)return;busy=true;
-        ProgressDialog progress=new ProgressDialog(this);progress.setMessage(title);progress.setCancelable(false);progress.show();
+        AtomicBoolean canceled=new AtomicBoolean();
+        ProgressDialog progress=new ProgressDialog(this);progress.setMessage(title);progress.setCancelable(false);
+        if(canCancel){
+            progress.setButton(DialogInterface.BUTTON_NEGATIVE,"Cancel",(dialog,which)->{});
+            progress.setOnShowListener(ignored->progress.getButton(DialogInterface.BUTTON_NEGATIVE).setOnClickListener(v->{
+                canceled.set(true);v.setEnabled(false);progress.setMessage("Stopping after this page…");
+            }));
+        }
+        progress.show();
         io.execute(()->{
             T value=null;Exception error=null;
-            try{value=worker.run();}catch(Exception e){error=e;}
+            try{value=worker.run(canceled::get);}catch(Exception e){error=e;}
             T val=value;Exception failure=error;
             runOnUiThread(()->{
                 if(isFinishing()||isDestroyed()){if(val instanceof Documents.Result)((Documents.Result)val).file.delete();return;}
                 progress.dismiss();busy=false;
+                if(canceled.get()){
+                    if(val instanceof Documents.Result)((Documents.Result)val).file.delete();
+                    return;
+                }
                 if(failure==null){done.show(val);return;}
                 if(failure instanceof Documents.InputTooLarge)message("File is too large","Try a PDF under 150 MB or work with up to 50 pages at a time.");
                 else if(failure instanceof Documents.LockedOrUnreadable)message("Couldn’t read this PDF","It may be locked or damaged. Your original is unchanged.");

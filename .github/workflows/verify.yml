@@ -27,7 +27,9 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.14.3'
-      - run: sdkmanager 'platforms;android-36'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
       - run: sudo apt-get update -qq && sudo apt-get install -y poppler-utils
       - run: bash tools/check-pdf.sh
       - run: gradle :app:assembleDebug :app:lintDebug --console=plain
@@ -37,7 +39,7 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
   device:
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.device }}
+    if: ${{ github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.device) }}
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 22

@@ -11,6 +11,7 @@ import androidx.exifinterface.media.ExifInterface;
 
 import java.io.*;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 
 final class Documents {
     static final long MAX_INPUT = 150_000_000L;
@@ -148,7 +149,7 @@ final class Documents {
             return publish(work,title);
         }finally{work.delete();}
     }
-    Result compress(File original,long target)throws IOException {
+    Result compress(File original,long target,BooleanSupplier canceled)throws IOException {
         File best=null;
         try(PdfRenderer renderer=open(original)){
             int pages=renderer.getPageCount();
@@ -156,12 +157,12 @@ final class Documents {
             if(pages>MAX_PAGES)throw new InputTooLarge();
             int[][] modes={{1500,82},{1280,72},{1040,60},{820,48}};
             for(int[] mode:modes){
-                if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+                checkCanceled(canceled);
                 File trial=temp();
                 boolean success=false;
                 try(JpegPdf pdf=new JpegPdf(new BufferedOutputStream(new FileOutputStream(trial)))){
                     for(int i=0;i<pages;i++){
-                        if(Thread.currentThread().isInterrupted())throw new InterruptedIOException();
+                        checkCanceled(canceled);
                         try(PdfRenderer.Page page=renderer.openPage(i)){
                             Bitmap b=render(page,mode[0]);
                             try {pdf.page(jpeg(b,mode[1]),b.getWidth(),b.getHeight(),page.getWidth(),page.getHeight(),1f);}
@@ -175,10 +176,14 @@ final class Documents {
                 }else trial.delete();
                 if(best.length()<=target&&best.length()<original.length())break;
             }
+            checkCanceled(canceled);
             Result result=new Result(best,original.length(),target);
             best=null;
             return result;
         }finally {if(best!=null)best.delete();}
+    }
+    private static void checkCanceled(BooleanSupplier canceled)throws InterruptedIOException {
+        if(canceled.getAsBoolean()||Thread.currentThread().isInterrupted())throw new InterruptedIOException();
     }
     private static byte[] jpeg(Bitmap b,int quality)throws IOException {
         ByteArrayOutputStream out=new ByteArrayOutputStream();
