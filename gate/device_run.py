@@ -43,7 +43,12 @@ class StepError(Exception):
 
 
 def adb(*args, binary=False, timeout=60, check=False):
-    r = subprocess.run(["adb", *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    try:
+        r = subprocess.run(["adb", *args], stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=timeout)
+    except subprocess.TimeoutExpired:  # a stuck emulator command must not end the whole run: the screen that needed it is reported as failed
+        shown = " ".join(args)[:80]
+        print(f"WARNING: adb {shown} timed out after {timeout} s", flush=True)
+        return b"" if binary else ""
     if check and r.returncode != 0:
         common.broken(f"adb {' '.join(args)} failed: {r.stderr.decode(errors='replace')[:200]}")
     return r.stdout if binary else r.stdout.decode("utf-8", errors="replace")
@@ -285,13 +290,40 @@ def write_open(sid, scale, ok, reason=""):
         json.dump(dict(id=sid, scale=scale, ok=ok, reason=reason), fh)
 
 
+def start_app(pkg, component):
+    """Start without waiting on the system (am start -W once hung for 90 s), then poll until the app has the focus."""
+    sh(f"am start -n {component}", timeout=30)
+    end = time.time() + 75
+    while time.time() < end:
+        if pkg in sh("dumpsys window | grep -E 'mCurrentFocus|mFocusedApp'", timeout=30):
+            time.sleep(3)
+            return True
+        time.sleep(2)
+    return False
+
+
+def save_failure(sid, scale):
+    """Keep what the screen looked like and the last log lines when a screen could not be opened."""
+    try:
+        sh("uiautomator dump /sdcard/gate_fail.xml", timeout=60)
+        open(os.path.join(DUMP_DIR, f"FAILED_{sid}_{scale}.xml"), "wb").write(adb("exec-out", "cat", "/sdcard/gate_fail.xml", binary=True))
+        open(os.path.join(EVID_DIR, f"FAILED_{sid}_{scale}.png"), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
+        open(os.path.join(EVID_DIR, f"FAILED_{sid}_{scale}.log"), "wb").write(adb("logcat", "-d", "-t", "300", binary=True, timeout=60))
+    except Exception:
+        pass
+
+
 def run_chain(pkg, chain, scale, sets, first):
+    sh("input keyevent 3")  # home: closes a keyboard left open by the previous chain
     sh(f"am force-stop {pkg}")
     sh(f"pm clear {pkg}")
     seed_library(pkg, sets, chain["seed"])
     sh("logcat -c")
-    sh(f"am start -W -n {pkg}/{chain['activity']}", timeout=90)
-    time.sleep(4)
+    if not start_app(pkg, f"{pkg}/{chain['activity']}"):
+        for scr in chain["screens"]:
+            write_open(scr["id"], scale, False, "the app did not come to the front within 75 s of starting it")
+        save_failure(chain["id"], scale)
+        return
     failed_at = None
     for scr in chain["screens"]:
         sid = scr["id"]
@@ -307,15 +339,10 @@ def run_chain(pkg, chain, scale, sets, first):
             write_open(sid, scale, ok, "" if ok else "probe did not answer: " + summary[:120])
             if first and sid == "library" and scale == SCALES[0]:
                 wired("app-probe-wired", summary, os.path.join(PROBE_DIR, f"app_{sid}_{scale}.json"), True)
-        except StepError as e:
+        except Exception as e:  # StepError or anything unexpected: this screen failed, the rest of the run goes on
             failed_at = sid
-            write_open(sid, scale, False, str(e))
-            try:  # keep what the screen looked like when it went wrong
-                sh("uiautomator dump /sdcard/gate_fail.xml", timeout=60)
-                open(os.path.join(DUMP_DIR, f"FAILED_{sid}_{scale}.xml"), "wb").write(adb("exec-out", "cat", "/sdcard/gate_fail.xml", binary=True))
-                open(os.path.join(EVID_DIR, f"FAILED_{sid}_{scale}.png"), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
-            except Exception:
-                pass
+            write_open(sid, scale, False, str(e) if isinstance(e, StepError) else f"{e.__class__.__name__}: {e}")
+            save_failure(sid, scale)
 
 
 def app(apk, pkg):
