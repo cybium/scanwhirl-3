@@ -9,6 +9,7 @@ What it touches on the phone, and puts back at the end (also when it fails half 
   - clears that test app's own data before every chain (fictional PDFs only; nothing of the owner's)
   - the system font size (1.0 and 2.0 are set, the original value is put back)
   - the status bar demo mode (clock 10:00, full battery), switched off at the end
+  - "stay awake while charging" (so the screen does not lock half way through), set back to its old value at the end
   - a temporary folder /data/local/tmp/sw_seed (fictional PDFs), deleted at the end
 It never changes screen size or density, never touches Play, never opens another app, and refuses any phone that is not
 1080x2460 at 480 dpi (Infinix X6711).
@@ -158,12 +159,15 @@ def main():
     sha = hashlib.sha256(open(a.apk, "rb").read()).hexdigest()
     log = []
     original_font = info["font_scale"]
+    original_stay = sh("settings get global stay_on_while_plugged_in").strip()
     started = datetime.datetime.now().isoformat(timespec="seconds")
     try:
         r = dr.adb("install", "-r", "-t", a.apk, timeout=240)
         if "Success" not in r:
             sys.exit("STOP: install failed: " + r[:200])
         sets = dr.push_seeds(PKG)
+        sh("settings put global stay_on_while_plugged_in 7")
+        sh("input keyevent 224")  # wake
         demo_on()
         for scale in scales:
             sh(f"settings put system font_scale {scale}")
@@ -175,6 +179,7 @@ def main():
     finally:
         sh(f"settings put system font_scale {original_font if original_font not in ('null', '') else '1.0'}")
         demo_off()
+        sh(f"settings put global stay_on_while_plugged_in {original_stay if original_stay.isdigit() else '0'}")
         sh("rm -rf /data/local/tmp/sw_seed /data/local/tmp/sw_prefs.xml")
         sh("input keyevent 3")
     ok = [x for x in log if x.get("ok")]
@@ -182,7 +187,7 @@ def main():
     with open(os.path.join(out, "SESSION.json"), "w", encoding="utf-8") as fh:
         json.dump(dict(milestone=a.milestone, started=started, finished=datetime.datetime.now().isoformat(timespec="seconds"), device=info,
                        apk=os.path.basename(a.apk), apk_sha256=sha, package=PKG, modes=modes, scales=scales, frames_ok=len(ok), frames_failed=len(bad),
-                       failed=bad, restored=dict(font_scale=original_font, demo_status_bar="off"), method="driven by tools/phone_run.py with adb"), fh, indent=1)
+                       failed=bad, restored=dict(font_scale=original_font, demo_status_bar="off", stay_on_while_plugged_in=original_stay), method="driven by tools/phone_run.py with adb"), fh, indent=1)
     print(f"done: {len(ok)} frames, {len(bad)} failed; font size and status bar put back. See {out}")
     for b in bad[:10]:
         print("  FAILED:", b)
