@@ -1,32 +1,45 @@
 #!/usr/bin/env python3
 """gate/device_run.py - LEAD-OWNED. Runs on a CI emulator (adb on PATH, one device). Never run against a personal phone:
-it changes the screen size, density and font scale (and restores them at the end).
+it changes the screen size, density and font scale, clears the app's data, and restores size/density/font at the end.
 
   control  --apk X                      install the negative-control app, open each control screen at font 1.0 / 2.0
-  app      --apk X --package P --component P/C
-                                        install the app under test, open its launch screen at font 1.0 / 2.0
+  app      --apk X --package P          install the app under test and open EVERY screen and dialog listed in gate/screens.json
+                                        at font 1.0 and 2.0 (chains of taps, fictional PDF files seeded into the library)
 
+First it records what the emulator really is (wm size, wm density, Android API, size of a real screenshot) in work/probe/device.json
+and gate/device_check.py compares that with gate/config.json "device" (the owner's phone). Different = FAIL.
 For every screen and scale it saves: probe JSON (work/probe/), uiautomator dump (work/dumps/), screenshot (work/evidence/),
-then calls gate/probe_check.py and gate/dump_check.py, which write the status files that gate/verdict.py reads.
+then gate/probe_check.py, gate/dump_check.py and gate/screens_check.py write the status files that gate/verdict.py reads.
 """
 import argparse
 import json
 import os
+import re
+import shutil
+import struct
 import subprocess
 import sys
 import time
+import xml.etree.ElementTree as ET
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # -I removes the script dir from sys.path
 import common
-import dump_check
+import seed_pdfs
 
 ROOT = common.ROOT
 PROBE_DIR = os.path.join(ROOT, "work", "probe")
 DUMP_DIR = os.path.join(ROOT, "work", "dumps")
 EVID_DIR = os.path.join(ROOT, "work", "evidence")
+OPEN_DIR = os.path.join(ROOT, "work", "screens")
 DEV = common.CFG["device"]
 SCALES = DEV["font_scales"]
 PY = [sys.executable, "-I"]
+W, H = (int(x) for x in DEV["size"].split("x"))
+BOUNDS = re.compile(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
+
+
+class StepError(Exception):
+    pass
 
 
 def adb(*args, binary=False, timeout=60, check=False):
@@ -40,7 +53,41 @@ def sh(cmd, timeout=60):
     return adb("shell", cmd, timeout=timeout)
 
 
-def prepare(apk):
+def run(cmd):
+    return subprocess.run(cmd, cwd=ROOT).returncode
+
+
+def png_size(png):
+    if len(png) < 24 or png[:8] != b"\x89PNG\r\n\x1a\n":
+        return None
+    w, h = struct.unpack(">II", png[16:24])
+    return [w, h]
+
+
+def effective(raw):
+    from device_check import effective as eff
+    return eff(raw)
+
+
+def record_device(name):
+    """What is this emulator, really? Written to work/probe/device.json and judged by gate/device_check.py."""
+    time.sleep(3)
+    raw_size, raw_dens = sh("wm size"), sh("wm density")
+    d = dict(size=effective(raw_size), density=effective(raw_dens), wm_size_raw=raw_size.strip(), wm_density_raw=raw_dens.strip(),
+             api=int(sh("getprop ro.build.version.sdk").strip() or 0), release=sh("getprop ro.build.version.release").strip(),
+             model=sh("getprop ro.product.model").strip(), abi=sh("getprop ro.product.cpu.abi").strip(),
+             screenshot=png_size(adb("exec-out", "screencap", "-p", binary=True)))
+    try:
+        d["density"] = int(d["density"])
+    except ValueError:
+        pass
+    os.makedirs(PROBE_DIR, exist_ok=True)
+    with open(os.path.join(PROBE_DIR, "device.json"), "w", encoding="utf-8") as fh:
+        json.dump(d, fh, indent=1)
+    run(PY + ["gate/device_check.py", "check", "--file", "work/probe/device.json", "--name", name])
+
+
+def prepare(apk, device_check_name):
     adb("wait-for-device", timeout=180)
     for _ in range(60):
         if sh("getprop sys.boot_completed").strip() == "1":
@@ -50,10 +97,11 @@ def prepare(apk):
     sh("wm density " + str(DEV["density"]))
     sh("settings put global hidden_api_policy 1")  # lets the probe list dialog windows; debug emulator only
     sh("input keyevent 82")
+    record_device(device_check_name)
     out = adb("install", "-r", "-t", apk, timeout=240)
     if "Success" not in out:
         common.broken("install failed: " + out[:200])
-    for d in (PROBE_DIR, DUMP_DIR, EVID_DIR):
+    for d in (PROBE_DIR, DUMP_DIR, EVID_DIR, OPEN_DIR):
         os.makedirs(d, exist_ok=True)
 
 
@@ -63,13 +111,80 @@ def restore():
     sh("wm density reset")
 
 
-def open_screen(pkg, component, scale, tag):
-    """Start the screen, ask the probe, save dump + screenshot. Returns the probe summary text."""
-    sh(f"settings put system font_scale {scale}")
-    sh(f"am force-stop {pkg}")
-    sh("logcat -c")
-    sh(f"am start -W -n {component}", timeout=90)
-    time.sleep(4)
+# ---------------------------------------------------------------- looking at the screen and tapping by text
+def ui_nodes():
+    xml = ""
+    for _ in range(4):
+        sh("uiautomator dump /sdcard/gate_ui.xml", timeout=60)
+        xml = adb("exec-out", "cat", "/sdcard/gate_ui.xml", binary=True).decode("utf-8", errors="replace")
+        if "<hierarchy" in xml:
+            break
+        time.sleep(2)
+    nodes = []
+    try:
+        root = ET.fromstring(xml)
+    except ET.ParseError:
+        return nodes
+    for el in root.iter("node"):
+        m = BOUNDS.match(el.get("bounds", ""))
+        if not m:
+            continue
+        l, t, r, b = map(int, m.groups())
+        if r - l <= 0 or b - t <= 0 or r <= 0 or b <= 0 or l >= W or t >= H:
+            continue
+        nodes.append(dict(text=el.get("text", "") or "", desc=el.get("content-desc", "") or "", clickable=el.get("clickable") == "true",
+                          cx=(max(l, 0) + min(r, W)) // 2, cy=(max(t, 0) + min(b, H)) // 2))
+    return nodes
+
+
+def find(label, nodes):
+    want = label.casefold()
+    for test in (lambda s: s == want, lambda s: s.startswith(want), lambda s: want in s):
+        for only_clickable in (True, False):
+            for n in nodes:
+                if only_clickable and not n["clickable"]:
+                    continue
+                if any(test(s.casefold()) for s in (n["text"], n["desc"]) if s):
+                    return n
+    return None
+
+
+def do_step(step):
+    if "tap" in step:
+        for attempt in range(7):
+            n = find(step["tap"], ui_nodes())
+            if n:
+                sh(f"input tap {n['cx']} {n['cy']}")
+                time.sleep(1.5)
+                return
+            if attempt < 6:
+                sh(f"input swipe {W // 2} {H * 2 // 3} {W // 2} {H // 4} 400")  # the thing may be below the fold
+                time.sleep(1)
+        raise StepError(f"could not find '{step['tap']}' on screen (after scrolling)")
+    if "type" in step:
+        sh("input text '" + step["type"].replace(" ", "%s").replace("'", "") + "'")
+        time.sleep(1)
+        return
+    if "wait" in step:
+        end = time.time() + step.get("timeout", 60)
+        while time.time() < end:
+            if find(step["wait"], ui_nodes()):
+                time.sleep(1)
+                return
+            time.sleep(2)
+        raise StepError(f"'{step['wait']}' never appeared")
+    if "sleep" in step:
+        time.sleep(step["sleep"])
+        return
+    if step.get("back"):
+        sh("input keyevent 4")
+        time.sleep(1)
+        return
+    raise StepError(f"unknown step {step}")
+
+
+# ---------------------------------------------------------------- one capture: probe + dump + screenshot
+def capture(pkg, tag, scale):
     summary = ""
     for _ in range(3):
         summary = sh(f"content call --uri content://{pkg}.swprobe --method scan", timeout=60)
@@ -77,18 +192,21 @@ def open_screen(pkg, component, scale, tag):
             break
         time.sleep(3)
     raw = adb("exec-out", "run-as", pkg, "cat", "files/swprobe.json", binary=True)
-    pj = os.path.join(PROBE_DIR, f"{tag}_{scale}.json")
-    open(pj, "wb").write(raw)
+    open(os.path.join(PROBE_DIR, f"{tag}_{scale}.json"), "wb").write(raw)
     sh("uiautomator dump /sdcard/gate_dump.xml", timeout=60)
-    dx = adb("exec-out", "cat", "/sdcard/gate_dump.xml", binary=True)
-    open(os.path.join(DUMP_DIR, f"{tag}_{scale}.xml"), "wb").write(dx)
+    open(os.path.join(DUMP_DIR, f"{tag}_{scale}.xml"), "wb").write(adb("exec-out", "cat", "/sdcard/gate_dump.xml", binary=True))
     open(os.path.join(EVID_DIR, f"{tag}_{scale}.png"), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
     return summary.strip()
 
 
-def run(cmd):
-    r = subprocess.run(cmd, cwd=ROOT)
-    return r.returncode
+def open_screen(pkg, component, scale, tag):
+    """Start one control screen, ask the probe. Returns the probe summary text."""
+    sh(f"settings put system font_scale {scale}")
+    sh(f"am force-stop {pkg}")
+    sh("logcat -c")
+    sh(f"am start -W -n {component}", timeout=90)
+    time.sleep(4)
+    return capture(pkg, tag, scale)
 
 
 def wired(name, summary, probe_json_path, need_texts):
@@ -107,15 +225,17 @@ def wired(name, summary, probe_json_path, need_texts):
     common.record(name, ok, detail)
 
 
+# ---------------------------------------------------------------- control app
 def control(apk):
     pkg = "org.scanwhirl.gatecontrol"
-    prepare(apk)
+    prepare(apk, "ctl-device-match")
     try:
         s = open_screen(pkg, f"{pkg}/.ControlMainActivity", "1.0", "ctl_main")
         wired("ctl-probe-wired", s, os.path.join(PROBE_DIR, "ctl_main_1.0.json"), True)
         run(PY + ["gate/probe_check.py", "control", "--json", "work/probe/ctl_main_1.0.json", "--screen", "main", "--name", "ctl-probe-main-1.0"])
         open_screen(pkg, f"{pkg}/.ControlMainActivity", "2.0", "ctl_main")
         run(PY + ["gate/probe_check.py", "control", "--json", "work/probe/ctl_main_2.0.json", "--screen", "main", "--name", "ctl-probe-main-2.0"])
+        import dump_check
         for scale in SCALES:  # the 40 dp target must be found by the dump check at both font scales
             tag = f"ctl-dump-device-{scale}"
             try:
@@ -132,19 +252,89 @@ def control(apk):
         run(PY + ["gate/probe_check.py", "control", "--json", "work/probe/ctl_scroll_1.0.json", "--screen", "scroll", "--name", "ctl-probe-scroll-1.0"])
         open_screen(pkg, f"{pkg}/.ControlDialogActivity", "1.0", "ctl_dialog")
         run(PY + ["gate/probe_check.py", "control", "--json", "work/probe/ctl_dialog_1.0.json", "--screen", "dialog", "--name", "ctl-probe-dialog-1.0"])
+        for scale in SCALES:
+            open_screen(pkg, f"{pkg}/.ControlOverlapActivity", scale, "ctl_overlap")
+            run(PY + ["gate/probe_check.py", "overlap-control", "--json", f"work/probe/ctl_overlap_{scale}.json", "--name", f"ctl-probe-overlap-{scale}"])
     finally:
         restore()
 
 
-def app(apk, pkg, component):
-    prepare(apk)
+# ---------------------------------------------------------------- the app under test
+def push_seeds(pkg):
+    """Fictional files go to the phone once; each chain copies the ones it needs into the app's library with run-as (debug build only)."""
+    local = os.path.join(ROOT, "work", "seed")
+    shutil.rmtree(local, ignore_errors=True)
+    made = seed_pdfs.build(local)
+    sh("rm -rf /data/local/tmp/sw_seed; mkdir -p /data/local/tmp/sw_seed")
+    sets = {}
+    for i, (seed, name) in enumerate(made):
+        tmp = f"/data/local/tmp/sw_seed/{i}.pdf"
+        adb("push", os.path.join(local, name), tmp, timeout=120, check=True)
+        sets.setdefault(seed, []).append((tmp, name))
+    return sets
+
+
+def seed_library(pkg, sets, seed):
+    sh(f"run-as {pkg} sh -c 'rm -rf files/documents; mkdir -p files/documents'")
+    for tmp, name in sets.get(seed, []):
+        sh(f"run-as {pkg} sh -c 'cat {tmp} > \"files/documents/{name}\"'")
+
+
+def write_open(sid, scale, ok, reason=""):
+    with open(os.path.join(OPEN_DIR, f"{sid}_{scale}.open.json"), "w", encoding="utf-8") as fh:
+        json.dump(dict(id=sid, scale=scale, ok=ok, reason=reason), fh)
+
+
+def run_chain(pkg, chain, scale, sets, first):
+    sh(f"am force-stop {pkg}")
+    sh(f"pm clear {pkg}")
+    seed_library(pkg, sets, chain["seed"])
+    sh("logcat -c")
+    sh(f"am start -W -n {pkg}/{chain['activity']}", timeout=90)
+    time.sleep(4)
+    failed_at = None
+    for scr in chain["screens"]:
+        sid = scr["id"]
+        if failed_at:
+            write_open(sid, scale, False, f"not reached: '{failed_at}' failed before it in the same chain")
+            continue
+        try:
+            for step in scr["steps"]:
+                do_step(step)
+            time.sleep(2.5)
+            summary = capture(pkg, f"app_{sid}", scale)
+            ok = "probe=ok" in summary
+            write_open(sid, scale, ok, "" if ok else "probe did not answer: " + summary[:120])
+            if first and sid == "library" and scale == SCALES[0]:
+                wired("app-probe-wired", summary, os.path.join(PROBE_DIR, f"app_{sid}_{scale}.json"), True)
+        except StepError as e:
+            failed_at = sid
+            write_open(sid, scale, False, str(e))
+            try:  # keep what the screen looked like when it went wrong
+                sh("uiautomator dump /sdcard/gate_fail.xml", timeout=60)
+                open(os.path.join(DUMP_DIR, f"FAILED_{sid}_{scale}.xml"), "wb").write(adb("exec-out", "cat", "/sdcard/gate_fail.xml", binary=True))
+                open(os.path.join(EVID_DIR, f"FAILED_{sid}_{scale}.png"), "wb").write(adb("exec-out", "screencap", "-p", binary=True))
+            except Exception:
+                pass
+
+
+def app(apk, pkg):
+    from screens_check import screens
+    spec = screens()["app"]
+    if pkg != spec["package"]:
+        common.broken(f"--package {pkg} is not the package in gate/screens.json ({spec['package']})")
+    prepare(apk, "app-device-match")
     try:
+        sets = push_seeds(pkg)
         for scale in SCALES:
-            s = open_screen(pkg, component, scale, "app_launch")
-            if scale == SCALES[0]:
-                wired("app-probe-wired", s, os.path.join(PROBE_DIR, f"app_launch_{scale}.json"), True)
-            run(PY + ["gate/probe_check.py", "app", "--json", f"work/probe/app_launch_{scale}.json", "--name", f"app-probe-{scale}"])
-            run(PY + ["gate/dump_check.py", "--dump", f"work/dumps/app_launch_{scale}.xml", "--density", str(DEV["density"]), "--package", pkg, "--name", f"app-dump-{scale}"])
+            sh(f"settings put system font_scale {scale}")
+            for i, chain in enumerate(spec["chains"]):
+                run_chain(pkg, chain, scale, sets, first=(i == 0))
+            run(PY + ["gate/screens_check.py", "opened", "--scale", scale, "--name", f"app-screens-opened-{scale}"])
+            run(PY + ["gate/probe_check.py", "screens", "--kind", "probe", "--scale", scale, "--name", f"app-probe-{scale}"])
+            run(PY + ["gate/probe_check.py", "screens", "--kind", "overlap", "--scale", scale, "--name", f"app-overlap-{scale}"])
+            run(PY + ["gate/probe_check.py", "screens", "--kind", "c48", "--scale", scale, "--name", f"app-c48-{scale}"])
+            run(PY + ["gate/dump_check.py", "--screens-scale", scale, "--density", str(DEV["density"]), "--package", pkg, "--name", f"app-dump-{scale}"])
     finally:
         restore()
 
@@ -154,14 +344,13 @@ def main():
     ap.add_argument("mode", choices=["control", "app"])
     ap.add_argument("--apk", required=True)
     ap.add_argument("--package")
-    ap.add_argument("--component")
     a = ap.parse_args()
     if a.mode == "control":
         control(a.apk)
     else:
-        if not a.package or not a.component:
-            common.broken("app mode needs --package and --component")
-        app(a.apk, a.package, a.component)
+        if not a.package:
+            common.broken("app mode needs --package")
+        app(a.apk, a.package)
 
 
 if __name__ == "__main__":

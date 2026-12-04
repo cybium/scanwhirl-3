@@ -1,10 +1,13 @@
 package org.scanwhirl.gate.probe;
 
 import android.app.Activity;
+import android.graphics.Rect;
 import android.text.Layout;
 import android.util.DisplayMetrics;
+import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.widget.EditText;
 import android.widget.TextView;
 
@@ -43,7 +46,8 @@ final class ClipProbe {
         }
         JSONArray texts = new JSONArray();
         JSONArray clickables = new JSONArray();
-        int[] counters = new int[2]; // 0 = skipped without layout, 1 = views visited
+        JSONArray overlaps = new JSONArray();
+        int[] counters = new int[3]; // 0 = skipped without layout, 1 = views visited, 2 = items compared for overlap
         float fontScale = 1.0f;
         float density = 1.0f;
         int shownRoots = 0;
@@ -55,7 +59,12 @@ final class ClipProbe {
             DisplayMetrics dm = root.getResources().getDisplayMetrics();
             density = dm.density;
             fontScale = root.getResources().getConfiguration().fontScale;
-            walk(root, density, texts, clickables, counters);
+            if (out.optJSONObject("display") == null) {
+                out.put("display", display(root));
+            }
+            List<Item> items = new ArrayList<Item>();
+            walk(root, density, texts, clickables, counters, items);
+            findOverlaps(items, density, root, overlaps, counters);
         }
         out.put("windows", windows);
         out.put("window_count", shownRoots);
@@ -65,7 +74,29 @@ final class ClipProbe {
         out.put("texts_without_layout", counters[0]);
         out.put("texts", texts);
         out.put("clickables", clickables);
+        out.put("overlaps", overlaps);
+        out.put("overlap_items", counters[2]);
         return out;
+    }
+
+    /** What the app really laid out for: the real display in pixels, density, and the width in dp. Compared by the gate against gate/config.json. */
+    @SuppressWarnings("deprecation")
+    private static JSONObject display(View root) throws JSONException {
+        JSONObject d = new JSONObject();
+        DisplayMetrics real = new DisplayMetrics();
+        try {
+            WindowManager wm = (WindowManager) root.getContext().getSystemService(android.content.Context.WINDOW_SERVICE);
+            wm.getDefaultDisplay().getRealMetrics(real);
+        } catch (Throwable t) {
+            real = root.getResources().getDisplayMetrics();
+        }
+        android.content.res.Configuration c = root.getResources().getConfiguration();
+        d.put("width_px", real.widthPixels);
+        d.put("height_px", real.heightPixels);
+        d.put("density_dpi", real.densityDpi);
+        d.put("smallest_width_dp", c.smallestScreenWidthDp);
+        d.put("sdk", android.os.Build.VERSION.SDK_INT);
+        return d;
     }
 
     @SuppressWarnings("unchecked")
@@ -85,13 +116,17 @@ final class ClipProbe {
         return null;
     }
 
-    private static void walk(View v, float density, JSONArray texts, JSONArray clickables, int[] counters) throws JSONException {
+    private static void walk(View v, float density, JSONArray texts, JSONArray clickables, int[] counters, List<Item> items) throws JSONException {
         if (v.getVisibility() != View.VISIBLE) {
             return;
         }
         counters[1]++;
-        if (v.isClickable() && v.isEnabled() && v.getWidth() > 0 && v.getHeight() > 0) {
+        if (isInteractive(v) && v.getWidth() > 0 && v.getHeight() > 0) {
             clickables.put(describeClickable(v, density));
+            Item it = Item.clickable(v);
+            if (it != null) {
+                items.add(it);
+            }
         }
         if (v instanceof TextView && !(v instanceof EditText)) {
             TextView tv = (TextView) v;
@@ -103,13 +138,17 @@ final class ClipProbe {
                     counters[0]++;
                 } else {
                     texts.put(describe(tv, density));
+                    Item it = Item.text(tv);
+                    if (it != null) {
+                        items.add(it);
+                    }
                 }
             }
         }
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
-                walk(g.getChildAt(i), density, texts, clickables, counters);
+                walk(g.getChildAt(i), density, texts, clickables, counters, items);
             }
         }
     }
@@ -129,7 +168,153 @@ final class ClipProbe {
         o.put("h_dp", Math.round(v.getHeight() / density * 10f) / 10f);
         android.graphics.Rect r = new android.graphics.Rect();
         o.put("on_screen", v.getGlobalVisibleRect(r) && r.width() > 0 && r.height() > 0);
+        View outer = clickableAncestor(v);
+        o.put("nested", outer != null); // inside another clickable view: the outer one is the touch target, the inner one is a second focus stop for TalkBack
+        if (outer != null) {
+            o.put("outer_class", outer.getClass().getName());
+            o.put("outer_w_dp", Math.round(outer.getWidth() / density * 10f) / 10f);
+            o.put("outer_h_dp", Math.round(outer.getHeight() / density * 10f) / 10f);
+        }
         return o;
+    }
+
+    static boolean isInteractive(View v) {
+        return v.isEnabled() && (v.isClickable() || v.isLongClickable() || v instanceof EditText);
+    }
+
+    private static View clickableAncestor(View v) {
+        android.view.ViewParent p = v.getParent();
+        while (p instanceof View) {
+            View a = (View) p;
+            if (isInteractive(a)) {
+                return a;
+            }
+            p = a.getParent();
+        }
+        return null;
+    }
+
+    private static boolean isAncestor(View maybeAncestor, View v) {
+        android.view.ViewParent p = v.getParent();
+        while (p instanceof View) {
+            if (p == maybeAncestor) {
+                return true;
+            }
+            p = ((View) p).getParent();
+        }
+        return false;
+    }
+
+    /** One thing that can be touched or read, with the part of it that is really on screen (window coordinates). */
+    private static final class Item {
+        View view;
+        boolean touch;
+        List<Rect> rects = new ArrayList<Rect>(); // a clickable has one box; a text has one box per line of text
+
+        static Item clickable(View v) {
+            Rect vis = new Rect();
+            if (!v.getGlobalVisibleRect(vis) || vis.width() <= 0 || vis.height() <= 0) {
+                return null;
+            }
+            Item it = new Item();
+            it.view = v;
+            it.touch = true;
+            it.rects.add(vis);
+            return it;
+        }
+
+        static Item text(TextView tv) {
+            Rect vis = new Rect();
+            Layout layout = tv.getLayout();
+            if (layout == null || !tv.getGlobalVisibleRect(vis) || vis.width() <= 0 || vis.height() <= 0) {
+                return null;
+            }
+            int[] loc = new int[2];
+            tv.getLocationInWindow(loc);
+            int availH = tv.getHeight() - tv.getCompoundPaddingTop() - tv.getCompoundPaddingBottom();
+            int extra = availH - layout.getHeight();
+            int vg = tv.getGravity() & Gravity.VERTICAL_GRAVITY_MASK;
+            int voff = extra <= 0 ? 0 : vg == Gravity.BOTTOM ? extra : vg == Gravity.CENTER_VERTICAL ? extra / 2 : 0;
+            Item it = new Item();
+            it.view = tv;
+            for (int i = 0; i < layout.getLineCount(); i++) {
+                int l = loc[0] + tv.getCompoundPaddingLeft() - tv.getScrollX() + (int) Math.floor(layout.getLineLeft(i));
+                int r = loc[0] + tv.getCompoundPaddingLeft() - tv.getScrollX() + (int) Math.ceil(layout.getLineRight(i));
+                int t = loc[1] + tv.getCompoundPaddingTop() - tv.getScrollY() + voff + layout.getLineTop(i);
+                int b = loc[1] + tv.getCompoundPaddingTop() - tv.getScrollY() + voff + layout.getLineBottom(i);
+                Rect line = new Rect(l, t, r, b);
+                if (line.intersect(vis) && line.width() > 0 && line.height() > 0) {
+                    it.rects.add(line);
+                }
+            }
+            return it.rects.isEmpty() ? null : it;
+        }
+    }
+
+    /** Two touch targets, or text and another view that is not its parent, drawn on the same pixels. Neighbours that only touch are fine. */
+    private static final int OVERLAP_MIN_PX = 4; // less than this in either direction is rounding, not a collision
+
+    private static void findOverlaps(List<Item> items, float density, View root, JSONArray out, int[] counters) throws JSONException {
+        counters[2] += items.size();
+        int windowArea = Math.max(1, root.getWidth() * root.getHeight());
+        for (int i = 0; i < items.size(); i++) {
+            for (int j = i + 1; j < items.size(); j++) {
+                Item a = items.get(i);
+                Item b = items.get(j);
+                if (a.view == b.view || isAncestor(a.view, b.view) || isAncestor(b.view, a.view)) {
+                    continue; // a card and the things inside it are meant to share space
+                }
+                if (a.touch && coversMostOfWindow(a, windowArea) || b.touch && coversMostOfWindow(b, windowArea)) {
+                    continue; // a full-window scrim is meant to lie over everything
+                }
+                Rect hit = firstOverlap(a, b);
+                if (hit == null || out.length() >= 60) {
+                    continue;
+                }
+                JSONObject o = new JSONObject();
+                String ka = a.touch ? "clickable" : "text";
+                String kb = b.touch ? "clickable" : "text";
+                o.put("kind", ka.compareTo(kb) <= 0 ? ka + "-" + kb : kb + "-" + ka); // always alphabetical: clickable-clickable, clickable-text, text-text
+                o.put("a", label(a.view));
+                o.put("b", label(b.view));
+                o.put("w_px", hit.width());
+                o.put("h_px", hit.height());
+                o.put("w_dp", Math.round(hit.width() / density * 10f) / 10f);
+                o.put("h_dp", Math.round(hit.height() / density * 10f) / 10f);
+                out.put(o);
+            }
+        }
+    }
+
+    private static boolean coversMostOfWindow(Item it, int windowArea) {
+        Rect r = it.rects.get(0);
+        return (long) r.width() * r.height() * 10L >= (long) windowArea * 6L;
+    }
+
+    private static Rect firstOverlap(Item a, Item b) {
+        for (Rect ra : a.rects) {
+            for (Rect rb : b.rects) {
+                Rect x = new Rect(ra);
+                if (x.intersect(rb) && x.width() >= OVERLAP_MIN_PX && x.height() >= OVERLAP_MIN_PX) {
+                    return x;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static String label(View v) {
+        String s = "";
+        if (v instanceof TextView && ((TextView) v).getText() != null) {
+            s = ((TextView) v).getText().toString();
+        }
+        if (s.isEmpty() && v.getContentDescription() != null) {
+            s = v.getContentDescription().toString();
+        }
+        if (s.isEmpty()) {
+            s = "(" + v.getClass().getSimpleName() + ")";
+        }
+        return s.length() > 40 ? s.substring(0, 40) : s;
     }
 
     private static JSONObject collapsed(TextView tv, float density) throws JSONException {

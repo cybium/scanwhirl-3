@@ -7,7 +7,8 @@ It changes only: the demo status bar (10:00) and the system font scale, and it p
 
 Commands
   restore                     put the phone back (normal status bar, font scale 1.0) if a session was interrupted
-  check                       is exactly one phone connected, 1080x2460, which Android, which font scale, can the demo bar be set?
+  check [--demo]              READ ONLY: is exactly one phone connected, 1080x2460, 480 dpi, which Android, which font scale, which ScanWhirl
+                              apps are installed (version only). Changes nothing on the phone. With --demo it also tries the 10:00 status bar and puts it back.
   session  --milestone M1 --screens tools/screens/<file>.json --package <pkg> [--apk <file.apk>] [--max-scale 1.3]
                               one session = one milestone. For each language (en, hi) and font scale (1.0, max): the owner opens each
                               screen, presses Enter, the script takes the frame, checks its size, cuts 3 tiles + 1 full frame.
@@ -257,16 +258,29 @@ def cmd_restore():
     print("status bar and font scale restored (font scale 1.0). If you normally use another size, set it again in Settings.")
 
 
-def cmd_check():
+def cmd_check(demo=False):
+    """Read only: getprop, wm size/density, settings get, pm list, dumpsys package. Nothing is written to the phone unless --demo is given."""
     info = phone_info()
     for k, v in info.items():
         print(f"{k}: {v}")
     ok = "1080x2460" in info["wm_size"]
     print("screen 1080x2460:", "OK" if ok else "NO - captures would be rejected")
-    demo_on()
-    time.sleep(2)
-    print("demo clock 10:00 seen in the screen dump:", clock_verified())
-    demo_off()
+    print("density 480 dpi (360 dp wide):", "OK" if "480" in info["wm_density"].replace("Physical density", "").replace("Override density", "") else "NO - differs from the CI emulator, tell the lead")
+    pkgs = sorted(l.split(":", 1)[1] for l in sh("pm list packages scanwhirl").splitlines() if l.startswith("package:"))
+    print("ScanWhirl packages installed:", pkgs or "none")
+    for p in pkgs:
+        d = sh(f"dumpsys package {p}")
+        vc = re.search(r"versionCode=(\d+)", d)
+        vn = re.search(r"versionName=(\S+)", d)
+        ins = re.search(r"installerPackageName=(\S+)", d) or re.search(r"installer=(\S+)", d)
+        print(f"  {p}: versionCode={vc.group(1) if vc else None} versionName={vn.group(1) if vn else None} installer={ins.group(1) if ins else None}")
+    if demo:
+        demo_on()
+        time.sleep(2)
+        print("demo clock 10:00 seen in the screen dump:", clock_verified())
+        demo_off()
+    else:
+        print("status bar test not run (read-only check). Use: check --demo")
 
 
 def cmd_publish(session, docs):
@@ -282,7 +296,8 @@ def cmd_publish(session, docs):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("check")
+    chk = sub.add_parser("check")
+    chk.add_argument("--demo", action="store_true")
     sub.add_parser("restore")
     s = sub.add_parser("session")
     s.add_argument("--milestone", required=True)
@@ -302,7 +317,7 @@ def main():
     p.add_argument("--docs", required=True)
     a = ap.parse_args()
     if a.cmd == "check":
-        cmd_check()
+        cmd_check(demo=a.demo)
     elif a.cmd == "restore":
         cmd_restore()
     elif a.cmd == "session":

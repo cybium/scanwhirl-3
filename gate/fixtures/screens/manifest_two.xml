@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name=".A" android:exported="true" />
+        <activity android:name="B" />
+        <activity android:name="org.other.C" />
+        <activity-alias android:name=".Alias" android:targetActivity=".A" />
+        <provider android:name=".NotAScreen" android:authorities="x" />
+    </application>
+</manifest>

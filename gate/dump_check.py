@@ -2,7 +2,9 @@
 """gate/dump_check.py - LEAD-OWNED. The touch-target gate: every clickable node in a uiautomator dump must be at least 48 x 48 dp.
 
 The uiautomator dump is the measure (toolkit-neutral, produced by the OS, not by app code).
-Usage:  python -I gate/dump_check.py --dump work/dumps/x.xml --density 420 --package com.scanwhirl.app.v3test [--name 48dp-font-1.0]
+Usage:  python -I gate/dump_check.py --dump work/dumps/x.xml --density 480 --package com.scanwhirl.app.v3test --name app-dump-1.0
+        python -I gate/dump_check.py --screens-scale 1.0 --density 480 --package com.scanwhirl.app.v3test --name app-dump-1.0   (every screen of gate/screens.json)
+The density is the real one of the phone (gate/config.json "device"): 48 dp = 144 px at 480 dpi.
 """
 import argparse
 import os
@@ -44,13 +46,39 @@ def small_targets(xml_text, density, package=None, min_dp=MIN_DP):
     return n, bad
 
 
+def screens(a):
+    """Every probed screen of the app (gate/screens.json) at one font scale. A screen with no dump counts as FAIL."""
+    from screens_check import screens as load, probed_ids
+    ids = probed_ids(load()["app"])
+    bad, total = [], 0
+    for sid in ids:
+        p = os.path.join(common.ROOT, "work", "dumps", f"app_{sid}_{a.screens_scale}.xml")
+        try:
+            n, small = small_targets(open(p, encoding="utf-8").read(), a.density, a.package)
+        except Exception as e:
+            bad.append(f"{sid}: no readable dump ({e.__class__.__name__})")
+            continue
+        total += n
+        if n == 0:
+            bad.append(f"{sid}: dump has no clickable node")
+        for b in small:
+            who = b["id"] or b["desc"] or b["text"]
+            bad.append(f"{sid}: {b['w_dp']}x{b['h_dp']} dp {who}")
+    ok = not bad
+    common.record(a.name, ok, f"{len(ids)} screens, {total} on-screen touch targets, 0 under {MIN_DP} dp at {a.density} dpi" if ok else f"{len(bad)} problems (on-screen targets only): " + "; ".join(bad[:5]))
+    return ok
+
+
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--dump", required=True)
+    ap.add_argument("--dump")
+    ap.add_argument("--screens-scale")
     ap.add_argument("--density", type=int, required=True)
     ap.add_argument("--package")
     ap.add_argument("--name", required=True)
     a = ap.parse_args()
+    if a.screens_scale:
+        sys.exit(0 if screens(a) else 1)
     try:
         xml = open(a.dump, encoding="utf-8").read()
         n, bad = small_targets(xml, a.density, a.package)

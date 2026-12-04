@@ -23,7 +23,7 @@ def main():
             os.remove(f)
         print("status files cleared")
         return
-    req = common.CFG["required_checks"].get(mode)
+    req = common.CFG["required_checks"].get(mode) if mode in ("controls", "app") else None
     if req is None:
         common.broken(f"unknown job '{mode}'")
     rows, fails = [], 0
@@ -38,6 +38,17 @@ def main():
         fails += d["status"] != "PASS"
     lines = [f"## Gate verdict: {mode}: {'PASS' if not fails else 'FAIL (%d of %d required checks)' % (fails, len(req))}", "", "| check | result | detail |", "|---|---|---|"]
     lines += [f"| {n} | {s} | {str(d).replace('|', '/')[:400]} |" for n, s, d in rows]
+    report = [] if mode != "app" else common.CFG["required_checks"].get("report_only", [])
+    if report:  # REPORT ONLY: shown to the owner, never counted in the pass or fail above
+        lines += ["", "### Report only (not counted in the verdict above)", "", "| check | result | detail |", "|---|---|---|"]
+        for name in report:
+            p = os.path.join(common.OUT, name + ".status.json")
+            if os.path.exists(p):
+                d = json.load(open(p, encoding="utf-8"))
+                detail = str(d["detail"]).replace("|", "/")[:400]
+                lines.append(f"| {name} | {d['status']} (report only) | {detail} |")
+            else:
+                lines.append(f"| {name} | not run | the report-only check did not run |")
     text = "\n".join(lines)
     print(text)
     os.makedirs(common.OUT, exist_ok=True)

@@ -18,6 +18,8 @@ import forbidden
 import apk_check
 import probe_check
 import premerge
+import device_check
+import screens_check
 
 HERE = common.HERE
 
@@ -59,16 +61,17 @@ def dump_controls(min_dp=dump_check.MIN_DP):
     fx = os.path.join(HERE, "fixtures", "dump")
     rd = lambda n: open(os.path.join(fx, n), encoding="utf-8").read()
     problems = []
-    n, bad = dump_check.small_targets(rd("small_target.xml"), 420, "fx.app", min_dp)
+    dpi = common.CFG["device"]["density"]  # the phone's real density: 48 dp = 144 px at 480 dpi
+    n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "fx.app", min_dp)
     if len(bad) != 1 or "small" not in bad[0]["desc"]:
         problems.append(f"40 dp target not caught exactly once: {bad}")
-    n, bad = dump_check.small_targets(rd("good.xml"), 420, "fx.app", min_dp)
+    n, bad = dump_check.small_targets(rd("good.xml"), dpi, "fx.app", min_dp)
     if bad or n != 2:
         problems.append(f"good dump wrongly flagged or miscounted: n={n} bad={bad}")
-    n, bad = dump_check.small_targets(rd("small_wide.xml"), 420, "fx.app", min_dp)
+    n, bad = dump_check.small_targets(rd("small_wide.xml"), dpi, "fx.app", min_dp)
     if len(bad) != 1:
         problems.append("a wide but only 100 px (38 dp) high target was not caught")
-    n, bad = dump_check.small_targets(rd("small_target.xml"), 420, "other.pkg")
+    n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "other.pkg")
     if n != 0:
         problems.append("package filter did not exclude other packages")
     return problems
@@ -88,7 +91,8 @@ def workflow_problems(text):
         if "continue-on-error" in s:
             problems.append("a verdict step has continue-on-error")
     for need in ("gate/controls_offline.py", "gate/forbidden.py --record app-static", "gate/premerge.py range", "gate/apk_check.py perms",
-                 "gate/device_run.py control", "gate/device_run.py app", "tools/probe.init.gradle"):
+                 "gate/device_run.py control", "gate/device_run.py app", "tools/probe.init.gradle",
+                 "gate/screens_check.py static", "gate/screens_check.py apk", "api-level: 34", "gate/ci_avd.py"):
         if need not in text:
             problems.append(f"workflow no longer runs: {need}")
     return problems
@@ -107,6 +111,10 @@ def workflow_controls():
         problems.append("continue-on-error on a verdict step is not caught")
     if not workflow_problems(text.replace("gate/probe_check", "x").replace("tools/probe.init.gradle", "tools/other")):
         problems.append("removing the probe injection from the workflow is not caught")
+    if not workflow_problems(text.replace("gate/screens_check.py static", "gate/other.py static")):
+        problems.append("removing the screen-list check from the workflow is not caught")
+    if not workflow_problems(text.replace("api-level: 34", "api-level: 36")):
+        problems.append("moving the emulator off the phone's Android version is not caught")
     return problems
 
 def mutation():
@@ -143,6 +151,19 @@ def mutation():
     if not premerge.selftest():
         problems.append("locked-path list can be emptied and no control notices")
     premerge.LOCKED[:] = locked
+    for mod, attr, blind, selftest, what in (
+            (device_check, "problems", lambda a, w: [], device_check.selftest, "the emulator-vs-phone comparison"),
+            (probe_check, "display_problems", lambda p, dev=None: [], probe_check.selftest, "the in-app screen-size check"),
+            (probe_check, "overlap_findings", lambda p: [], probe_check.selftest_overlap, "the overlap decision"),
+            (probe_check, "c48", lambda p, min_dp=48: ([], [], 0), probe_check.selftest_c48, "the all-clickables 48 dp decision"),
+            (screens_check, "static_problems", lambda *a: ([], set()), screens_check.selftest, "the screen-list check"),
+            (screens_check, "manifest_activities", lambda x, ns: set(), screens_check.selftest, "the manifest reader of the screen-list check"),
+            (screens_check, "dialog_sites", lambda root: 0, screens_check.selftest, "the dialog counter")):
+        real_fn = getattr(mod, attr)
+        setattr(mod, attr, blind)
+        if not selftest():
+            problems.append(f"{what} can be made blind and no control notices")
+        setattr(mod, attr, real_fn)
     return problems
 
 def main():
@@ -152,6 +173,14 @@ def main():
     results.append(common.record("ctl-dump", not p, "40 dp target and 38 dp bar caught, 48+ dp targets pass, package filter works" if not p else "; ".join(p)))
     p = probe_check.selftest()
     results.append(common.record("ctl-probe-logic", not p, "decision logic catches clipped/off-scale/empty fixtures, passes the clean one" if not p else "; ".join(p)))
+    p = device_check.selftest()
+    results.append(common.record("ctl-device-logic", not p, "emulator-vs-phone comparison rejects 420 dpi, 1080x1920, API 36, wrong screenshot or no record; accepts the phone's numbers" if not p else "; ".join(p)))
+    p = probe_check.selftest_overlap()
+    results.append(common.record("ctl-overlap-logic", not p, "overlap logic catches overlapping clickables, a missing record and a wrong screen; passes touching neighbours" if not p else "; ".join(p)))
+    p = probe_check.selftest_c48()
+    results.append(common.record("ctl-c48-logic", not p, "all-clickables 48 dp logic finds the small and below-the-fold targets and lists nested ones" if not p else "; ".join(p)))
+    p = screens_check.selftest()
+    results.append(common.record("ctl-screens", not p, "unlisted Activity, unlisted alias and uncounted dialog caught; the control app's deliberately unlisted Activity is reported; clean case silent" if not p else "; ".join(p)))
     p = premerge.selftest()
     results.append(common.record("ctl-premerge", not p, "locked-path changes caught (gate, workflow, docs, tools, .opencode, 3 gradle files), tagged and plain pass" if not p else "; ".join(p)))
     p = apk_check.selftest()

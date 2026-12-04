@@ -1,1 +1,32 @@
-{"windows":"all-windows","window_count":1,"font_scale":1.0,"density":2.625,"views_visited":9,"texts":[{"text":"Scan","class":"android.widget.TextView","id":"","size_sp":14.0,"clip_kinds":[]},{"text":"Library","class":"android.widget.TextView","id":"","size_sp":18.0,"clip_kinds":[]}]}
+{
+ "windows": "all-windows",
+ "window_count": 1,
+ "font_scale": 1.0,
+ "density": 3.0,
+ "views_visited": 9,
+ "texts": [
+  {
+   "text": "Scan",
+   "class": "android.widget.TextView",
+   "id": "",
+   "size_sp": 14.0,
+   "clip_kinds": []
+  },
+  {
+   "text": "Library",
+   "class": "android.widget.TextView",
+   "id": "",
+   "size_sp": 18.0,
+   "clip_kinds": []
+  }
+ ],
+ "display": {
+  "width_px": 1080,
+  "height_px": 2460,
+  "density_dpi": 480,
+  "smallest_width_dp": 360,
+  "sdk": 34
+ },
+ "overlaps": [],
+ "overlap_items": 2
+}

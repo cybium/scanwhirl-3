@@ -1,0 +1,75 @@
+{
+  "_comment": "LEAD-OWNED. Every screen, dialog and sheet of the app and how the device run opens it. The builder may not edit this file. gate/screens_check.py FAILS if the app manifest has an Activity that is not listed here, or if the app creates a dialog that is not counted here. The device run opens every probed screen at font 1.0 and 2.0 on every push. Step words: tap (by visible text or content description, scrolls down to find it), type (into the focused field), wait (until text appears), back. A chain starts the app fresh (pm clear, seed files) and its screens follow each other without restarting.",
+  "app": {
+    "package": "com.scanwhirl.app.v3test",
+    "activities": ["org.scanwhirl.app.MainActivity"],
+    "dialog_sites_total": 6,
+    "dialog_sites_note": "3.0 source: 5 x AlertDialog.Builder (choose a PDF, document actions, delete confirm, full-size compare page, message) + 1 x ProgressDialog. The generic message dialog is reached here as 'add a PDF first' and 'could not read this PDF'.",
+    "chains": [
+      {
+        "id": "chain_library", "seed": "docs", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "library", "kind": "screen", "title": "Library with documents (one long name, one Hindi name)", "steps": []},
+          {"id": "tools", "kind": "screen", "title": "Tools", "steps": [{"tap": "Tools"}]},
+          {"id": "dialog_choose_pdf", "kind": "dialog", "title": "Choose a PDF (list dialog)", "steps": [{"tap": "Compress a PDF"}, {"wait": "Choose a PDF"}]}
+        ]
+      },
+      {
+        "id": "chain_dark", "seed": "docs", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "library_dark", "kind": "screen", "title": "Library, dark theme", "steps": [{"tap": "Dark"}]}
+        ]
+      },
+      {
+        "id": "chain_search", "seed": "docs", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "library_no_match", "kind": "screen", "title": "Library, search with no match", "steps": [{"tap": "Search documents"}, {"type": "zzzz"}, {"wait": "No matching documents"}]}
+        ]
+      },
+      {
+        "id": "chain_empty", "seed": "none", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "library_empty", "kind": "screen", "title": "Library, nothing saved yet", "steps": []},
+          {"id": "dialog_add_pdf_first", "kind": "dialog", "title": "Message dialog: add a PDF first", "steps": [{"tap": "Tools"}, {"tap": "Compress a PDF"}, {"wait": "Add a PDF first"}]}
+        ]
+      },
+      {
+        "id": "chain_detail", "seed": "docs", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "detail", "kind": "screen", "title": "PDF details with preview", "steps": [{"tap": "Electricity bill - November"}, {"wait": "In your Library"}, {"sleep": 3}]},
+          {"id": "dialog_document_actions", "kind": "dialog", "title": "Document actions (list dialog)", "steps": [{"tap": "More actions"}, {"wait": "Document actions"}]},
+          {"id": "dialog_delete_confirm", "kind": "dialog", "title": "Delete this PDF? (confirmation)", "steps": [{"tap": "Delete from Library"}, {"wait": "Delete this PDF?"}]},
+          {"id": "compress", "kind": "screen", "title": "Compress PDF settings", "steps": [{"tap": "Keep file"}, {"tap": "More actions"}, {"tap": "Compress PDF"}, {"wait": "Target size (KB)"}]},
+          {"id": "compress_error", "kind": "screen", "title": "Compress PDF, empty target shows the inline error", "steps": [{"tap": "Find a smaller copy"}, {"wait": "Enter a whole number"}]}
+        ]
+      },
+      {
+        "id": "chain_broken", "seed": "broken", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "detail_unreadable", "kind": "screen", "title": "PDF that cannot be previewed", "steps": [{"tap": "Damaged file"}, {"wait": "could not be previewed"}]},
+          {"id": "dialog_unreadable", "kind": "dialog", "title": "Message dialog: the PDF could not be read", "steps": [{"tap": "More actions"}, {"tap": "Compress PDF"}, {"tap": "Target size in kilobytes"}, {"type": "1"}, {"tap": "Find a smaller copy"}, {"wait": "original is unchanged"}]}
+        ]
+      },
+      {
+        "id": "chain_result", "seed": "big", "activity": "org.scanwhirl.app.MainActivity",
+        "screens": [
+          {"id": "result", "kind": "screen", "title": "Compress result, not saved yet", "steps": [{"tap": "Tools"}, {"tap": "Compress a PDF"}, {"tap": "Scan 2026-12-04 1000"}, {"tap": "Target size in kilobytes"}, {"type": "500"}, {"tap": "Find a smaller copy"}, {"wait": "Not saved yet", "timeout": 150}]},
+          {"id": "dialog_compare_full", "kind": "dialog", "title": "Full-size compare page (dialog with image)", "steps": [{"tap": "Smaller copy"}, {"wait": "Close"}]},
+          {"id": "result_saved", "kind": "screen", "title": "Compress result, saved to Library", "steps": [{"tap": "Close"}, {"tap": "Keep this copy"}, {"wait": "Original kept.", "timeout": 90}]}
+        ]
+      }
+    ],
+    "not_probed": [
+      {"id": "camera", "kind": "system", "how": "Scan button, or Tools > Scan a page", "reason": "opens the phone's camera app, which is another app; the harness cannot see inside it"},
+      {"id": "file_pickers", "kind": "system", "how": "Import PDF, Photos to PDF, Save a copy", "reason": "Android's own file picker, not ours; the app has no code that draws it"},
+      {"id": "share_sheet", "kind": "system", "how": "Share PDF", "reason": "Android's own share sheet"},
+      {"id": "progress_dialogs", "kind": "dialog", "how": "while compressing, saving, importing, creating a PDF (the one ProgressDialog site)", "reason": "on screen for a few seconds and gone; cannot be held still for a probe. Check by eye in the phone session"},
+      {"id": "error_messages", "kind": "dialog", "how": "file too large, could not finish, could not delete, camera not available, no photo saved, file picker not available", "reason": "the message dialog (one site) is probed in two states above; these six only differ in wording and cannot be provoked on a CI emulator"}
+    ]
+  },
+  "control": {
+    "activities": ["org.scanwhirl.gatecontrol.ControlMainActivity", "org.scanwhirl.gatecontrol.ControlOffscreenActivity", "org.scanwhirl.gatecontrol.ControlScrollActivity", "org.scanwhirl.gatecontrol.ControlDialogActivity", "org.scanwhirl.gatecontrol.ControlOverlapActivity"],
+    "dialog_sites_total": 1,
+    "expected_unlisted": ["org.scanwhirl.gatecontrol.ControlUnlistedActivity"]
+  }
+}
