@@ -184,11 +184,10 @@ public class GalleryActivity extends Activity {
         BottomBar bar = new BottomBar(this);
         bar.setItems(
                 new BottomBar.Item[]{
-                        new BottomBar.Item(R.drawable.ic_folder, "Library", NOTHING),
-                        new BottomBar.Item(R.drawable.ic_grid, "Tools", NOTHING)
+                        new BottomBar.Item(R.drawable.ic_folder, "Library", NOTHING)
                 },
                 new BottomBar.Item[]{
-                        new BottomBar.Item(R.drawable.ic_person, "Me", NOTHING)
+                        new BottomBar.Item(R.drawable.ic_grid, "Tools", NOTHING)
                 },
                 NOTHING);
         bar.select(0);

@@ -8,6 +8,7 @@ import android.net.Uri;
 import android.os.ParcelFileDescriptor;
 import android.provider.OpenableColumns;
 import androidx.exifinterface.media.ExifInterface;
+import org.scanwhirl.app.ui.theme.Tokens;
 
 import java.io.*;
 import java.util.*;
@@ -60,7 +61,7 @@ final class Documents {
         if(!root.isDirectory()&&!root.mkdirs())throw new IOException("Library unavailable");
         String safe=clean(title);
         File dst=new File(root,safe+".pdf");
-        for(int i=2;dst.exists();i++)dst=new File(root,safe+" ("+i+").pdf");
+        for(int i=2;dst.exists();i++)dst=new File(root,safe+"-"+i+".pdf");
         File stage=File.createTempFile(".saving-",".part",root);
         try {
             try(InputStream in=new FileInputStream(scratch);FileOutputStream out=new FileOutputStream(stage)){
@@ -116,7 +117,7 @@ final class Documents {
     private static Bitmap render(PdfRenderer.Page page,int max){
         float f=(float)max/Math.max(page.getWidth(),page.getHeight());
         Bitmap b=Bitmap.createBitmap(Math.max(1,Math.round(page.getWidth()*f)),Math.max(1,Math.round(page.getHeight()*f)),Bitmap.Config.ARGB_8888);
-        b.eraseColor(Color.WHITE);
+        b.eraseColor(Tokens.PAGE_WHITE);
         page.render(b,null,null,PdfRenderer.Page.RENDER_MODE_FOR_DISPLAY);
         return b;
     }
@@ -198,7 +199,7 @@ final class Documents {
         Bitmap source=b;
         if(b.hasAlpha()){
             source=Bitmap.createBitmap(b.getWidth(),b.getHeight(),Bitmap.Config.ARGB_8888);
-            Canvas canvas=new Canvas(source);canvas.drawColor(Color.WHITE);canvas.drawBitmap(b,0,0,null);
+            Canvas canvas=new Canvas(source);canvas.drawColor(Tokens.PAGE_WHITE);canvas.drawBitmap(b,0,0,null);
         }
         try { if(!source.compress(Bitmap.CompressFormat.JPEG,quality,out))throw new IOException("JPEG encoding failed");return out.toByteArray(); }
         finally{if(source!=b)source.recycle();}
