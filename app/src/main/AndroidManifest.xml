@@ -2,12 +2,31 @@
     <application android:allowBackup="false" android:dataExtractionRules="@xml/data_extraction_rules" android:enableOnBackInvokedCallback="true" android:icon="@drawable/ic_launcher"
         android:label="${scanWhirlLabel}" android:theme="@style/AppTheme"
         android:supportsRtl="true">
-        <activity android:name=".MainActivity" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden">
+        <activity android:name=".MainActivity" android:exported="false" android:configChanges="orientation|screenSize|keyboardHidden"/>
+        <activity-alias
+            android:name=".LauncherCyan"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:label="${scanWhirlLabel}"
+            android:icon="@drawable/ic_launcher"
+            android:enabled="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
-        </activity>
+        </activity-alias>
+        <activity-alias
+            android:name=".LauncherGold"
+            android:targetActivity=".MainActivity"
+            android:exported="true"
+            android:label="${scanWhirlLabel}"
+            android:icon="@drawable/ic_launcher_gold"
+            android:enabled="false">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity-alias>
         <provider android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.files" android:exported="false"
             android:grantUriPermissions="true">

@@ -4,5 +4,10 @@
             android:name="org.scanwhirl.app.gallery.GalleryActivity"
             android:exported="true"
             android:theme="@style/AppTheme" />
+        <provider
+            android:name="org.scanwhirl.app.ui.LoudThemeProvider"
+            android:authorities="${applicationId}.loudtheme"
+            android:exported="false"
+            android:initOrder="100" />
     </application>
 </manifest>

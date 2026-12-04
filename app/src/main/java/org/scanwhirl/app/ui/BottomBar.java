@@ -9,6 +9,7 @@ import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
+import android.widget.Space;
 import android.widget.TextView;
 
 import org.scanwhirl.app.R;
@@ -68,7 +69,7 @@ public class BottomBar extends FrameLayout {
         pill.addView(leftGroup, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
-        View spacer = new View(c);
+        Space spacer = new Space(c);
         pill.addView(spacer, new LinearLayout.LayoutParams(
                 Ui.px(c, Tokens.DP_DISC) + 2 * Ui.px(c, Tokens.DP_SPACE_1),
                 LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -135,6 +136,11 @@ public class BottomBar extends FrameLayout {
         for (int i = 0; i < items.size(); i++) {
             items.get(i).setItemSelected(i == index);
         }
+    }
+
+    /** Sets the Scan disc's content description. */
+    public void setScanDescription(CharSequence description) {
+        disc.setContentDescription(description);
     }
 
     private void fillGroup(LinearLayout group, Item[] source) {

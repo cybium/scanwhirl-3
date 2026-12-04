@@ -217,10 +217,13 @@ public class MainActivity extends ComponentActivity {
         BottomBar bar=new BottomBar(this);
         bar.setItems(
                 new BottomBar.Item[]{
-                        new BottomBar.Item(R.drawable.ic_folder, getString(R.string.library), ()->go(Screen.LIBRARY)),
+                        new BottomBar.Item(R.drawable.ic_folder, getString(R.string.library), ()->go(Screen.LIBRARY))
+                },
+                new BottomBar.Item[]{
                         new BottomBar.Item(R.drawable.ic_grid, getString(R.string.tools), ()->go(Screen.TOOLS))
                 },
-                new BottomBar.Item[0], this::capture);
+                this::capture);
+        bar.setScanDescription(getString(R.string.scan));
         bar.select(selectedIndex);
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);

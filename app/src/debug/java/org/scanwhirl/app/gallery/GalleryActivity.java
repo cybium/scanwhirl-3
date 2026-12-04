@@ -14,6 +14,7 @@ import org.scanwhirl.app.ui.Buttons;
 import org.scanwhirl.app.ui.Chip;
 import org.scanwhirl.app.ui.FlowLayout;
 import org.scanwhirl.app.ui.IconButton;
+import org.scanwhirl.app.ui.IconSwitcher;
 import org.scanwhirl.app.ui.ListCard;
 import org.scanwhirl.app.ui.SearchField;
 import org.scanwhirl.app.ui.Sheet;
@@ -53,6 +54,7 @@ public class GalleryActivity extends Activity {
         topBars(section(column, "Top bars"));
         bottomBar(section(column, "Bottom bar"));
         sheetsAndDialogs(section(column, "Sheets and dialogs"));
+        launcherIcon(section(column, "Launcher icon"));
 
         Ui.screenRoot(this, scroll);
     }
@@ -214,6 +216,13 @@ public class GalleryActivity extends Activity {
                 "Keep editing", "Discard", true, NOTHING)));
         addFull(s, Buttons.secondary(this, "Show snackbar", 0,
                 () -> Snack.show(this, "Moved to Trash", "Undo", NOTHING, 0f, GALLERY_SNACK_MILLIS)));
+    }
+
+    private void launcherIcon(LinearLayout s) {
+        addFull(s, Buttons.secondary(this, "Use Cyan icon", 0,
+                () -> IconSwitcher.apply(this, false)));
+        addFull(s, Buttons.secondary(this, "Use Gold icon", 0,
+                () -> IconSwitcher.apply(this, true)));
     }
 
     private LinearLayout sheetRows(View... rows) {
