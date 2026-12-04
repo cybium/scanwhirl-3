@@ -193,6 +193,19 @@ final class ClipProbe {
         if (cut != null) {
             kinds.put(cut);
         }
+        // numbers behind the decision, so a finding (or a false alarm) can be explained from the JSON alone
+        float maxWidth = 0f;
+        float maxMax = 0f;
+        for (int i = 0; i < lines; i++) {
+            maxWidth = Math.max(maxWidth, layout.getLineWidth(i));
+            maxMax = Math.max(maxMax, layout.getLineMax(i));
+        }
+        o.put("avail_w", availW);
+        o.put("avail_h", availH);
+        o.put("layout_h", layout.getHeight());
+        o.put("lines", lines);
+        o.put("max_line_width", Math.round(maxWidth * 10f) / 10f);
+        o.put("max_line_max", Math.round(maxMax * 10f) / 10f);
         o.put("clip_kinds", kinds);
         return o;
     }
