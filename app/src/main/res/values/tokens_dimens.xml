@@ -1,0 +1,4 @@
+<resources>
+    <!-- LEAD-OWNED DATA (locked path): the icon size, so vector files need no dp number of their own. -->
+    <dimen name="dp_icon">24dp</dimen>
+</resources>
