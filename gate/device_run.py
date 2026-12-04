@@ -314,12 +314,18 @@ def save_failure(sid, scale):
 
 
 def run_chain(pkg, chain, scale, sets, first):
-    sh("input keyevent 3")  # home: closes a keyboard left open by the previous chain
-    sh(f"am force-stop {pkg}")
-    sh(f"pm clear {pkg}")
-    seed_library(pkg, sets, chain["seed"])
-    sh("logcat -c")
-    if not start_app(pkg, f"{pkg}/{chain['activity']}"):
+    started = False
+    for attempt in (1, 2):  # a stalled emulator (the app sat on its splash for 75 s) gets ONE retry; the evidence of each stall is kept
+        sh("input keyevent 3")  # home: closes a keyboard left open by the previous chain
+        sh(f"am force-stop {pkg}")
+        sh(f"pm clear {pkg}")
+        seed_library(pkg, sets, chain["seed"])
+        sh("logcat -c")
+        started = start_app(pkg, f"{pkg}/{chain['activity']}")
+        if started:
+            break
+        save_failure(f"{chain['id']}_start{attempt}", scale)
+    if not started:
         for scr in chain["screens"]:
             write_open(scr["id"], scale, False, "the app did not come to the front within 75 s of starting it")
         save_failure(chain["id"], scale)

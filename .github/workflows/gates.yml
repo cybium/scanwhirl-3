@@ -55,7 +55,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           disable-animations: true
           pre-emulator-launch-script: python3 -I gate/ci_avd.py
@@ -127,7 +127,7 @@ jobs:
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
-          target: google_apis
+          target: default
           arch: x86_64
           disable-animations: true
           pre-emulator-launch-script: python3 -I gate/ci_avd.py
