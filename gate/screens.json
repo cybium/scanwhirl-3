@@ -6,8 +6,8 @@
       "org.scanwhirl.app.MainActivity",
       "org.scanwhirl.app.gallery.GalleryActivity"
     ],
-    "dialog_sites_total": 8,
-    "dialog_sites_note": "3.0 source: 5 x AlertDialog.Builder (choose a PDF, document actions, delete confirm, full-size compare page, message) + 1 x ProgressDialog. The generic message dialog is reached here as 'add a PDF first' and 'could not read this PDF'. M1 adds 2 more sites: ui/Sheet.java and ui/AppDialog.java (one new Dialog each), shown in the debug gallery as gallery_sheet*, gallery_dialog*, gallery_snack*.",
+    "dialog_sites_total": 3,
+    "dialog_sites_note": "M1 source: 3 dialog sites, one each in ui/Sheet.java (every bottom sheet: Choose a PDF, Document actions, full-size compare page, and the gallery's), ui/AppDialog.java (Discard/Delete confirmation and the one-button message, both on the same line) and ui/ProgressOverlay.java (the progress card, replaces the old ProgressDialog). The 3.0 AlertDialog sites are gone.",
     "chains": [
       {
         "id": "chain_library",
@@ -56,7 +56,7 @@
             "title": "Library, dark theme",
             "steps": [
               {
-                "tap": "Dark"
+                "tap": "Switch to dark theme"
               }
             ]
           }
@@ -189,7 +189,7 @@
             "title": "Compress PDF, empty target shows the inline error",
             "steps": [
               {
-                "tap": "Find a smaller copy"
+                "tap": "Next"
               },
               {
                 "wait": "Enter a whole number"
@@ -234,7 +234,7 @@
                 "type": "1"
               },
               {
-                "tap": "Find a smaller copy"
+                "tap": "Next"
               },
               {
                 "wait": "original is unchanged"
@@ -269,7 +269,7 @@
                 "type": "500"
               },
               {
-                "tap": "Find a smaller copy"
+                "tap": "Next"
               },
               {
                 "wait": "Not saved yet",
@@ -280,13 +280,13 @@
           {
             "id": "dialog_compare_full",
             "kind": "dialog",
-            "title": "Full-size compare page (dialog with image)",
+            "title": "Full-size compare page (sheet)",
             "steps": [
               {
                 "tap": "Smaller copy"
               },
               {
-                "wait": "Close"
+                "wait": "Smaller copy · Page 1"
               }
             ]
           },
@@ -296,7 +296,7 @@
             "title": "Compress result, saved to Library",
             "steps": [
               {
-                "tap": "Close"
+                "back": true
               },
               {
                 "tap": "Keep this copy"
