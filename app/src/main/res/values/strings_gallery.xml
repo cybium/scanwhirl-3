@@ -12,7 +12,7 @@
     <string name="gallery_chip_receipts">Receipts</string>
 
     <string name="gallery_card_bill">Electricity bill - November</string>
-    <string name="gallery_card_bill_hi">बिजली का बिल – नवंबर २०२६</string>
+    <string name="gallery_card_hindi_name">Electricity bill - November (Hindi sample)</string>
     <string name="gallery_card_admission">Admission form 2026-27 for the entrance examination, scanned copy, front and back, final version</string>
     <string name="gallery_card_meta">%1$d pages · %2$s KB · %3$s</string>
 

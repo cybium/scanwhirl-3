@@ -23,6 +23,7 @@ import org.scanwhirl.app.ui.BottomSheet;
 import org.scanwhirl.app.ui.Chip;
 import org.scanwhirl.app.ui.ConfirmDialog;
 import org.scanwhirl.app.ui.FlowLayout;
+import org.scanwhirl.app.ui.HindiStrings;
 import org.scanwhirl.app.ui.ListCard;
 import org.scanwhirl.app.ui.PrimaryButton;
 import org.scanwhirl.app.ui.SecondaryButton;
@@ -121,10 +122,10 @@ public class GalleryActivity extends ComponentActivity {
         add(chips, gap);
 
         String meta = cardMeta();
+        String hindiName = HindiStrings.getString(this, R.string.gallery_card_hindi_name);
         add(new ListCard(this, getString(R.string.gallery_card_bill), meta,
                 overflow(getString(R.string.gallery_card_bill))), gap);
-        add(new ListCard(this, getString(R.string.gallery_card_bill_hi), meta,
-                overflow(getString(R.string.gallery_card_bill_hi))), gap);
+        add(new ListCard(this, hindiName, meta, overflow(hindiName)), gap);
         add(new ListCard(this, getString(R.string.gallery_card_admission), meta,
                 overflow(getString(R.string.gallery_card_admission))), gap);
 
