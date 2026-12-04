@@ -6,6 +6,7 @@ It NEVER installs an APK, never touches Play, signing or the repo: the owner ins
 It changes only: the demo status bar (10:00) and the system font scale, and it puts both back when it ends.
 
 Commands
+  restore                     put the phone back (normal status bar, font scale 1.0) if a session was interrupted
   check                       is exactly one phone connected, 1080x2460, which Android, which font scale, can the demo bar be set?
   session  --milestone M1 --screens tools/screens/<file>.json --package <pkg> [--apk <file.apk>] [--max-scale 1.3]
                               one session = one milestone. For each language (en, hi) and font scale (1.0, max): the owner opens each
@@ -249,6 +250,13 @@ def cmd_session(a):
         print("  " + c)
 
 
+def cmd_restore():
+    one_device()
+    demo_off()
+    sh("settings put system font_scale 1.0")
+    print("status bar and font scale restored (font scale 1.0). If you normally use another size, set it again in Settings.")
+
+
 def cmd_check():
     info = phone_info()
     for k, v in info.items():
@@ -275,6 +283,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("check")
+    sub.add_parser("restore")
     s = sub.add_parser("session")
     s.add_argument("--milestone", required=True)
     s.add_argument("--screens", required=True)
@@ -294,6 +303,8 @@ def main():
     a = ap.parse_args()
     if a.cmd == "check":
         cmd_check()
+    elif a.cmd == "restore":
+        cmd_restore()
     elif a.cmd == "session":
         cmd_session(a)
     elif a.cmd == "tiles":

@@ -96,8 +96,10 @@ final class ClipProbe {
         if (v instanceof TextView && !(v instanceof EditText)) {
             TextView tv = (TextView) v;
             CharSequence cs = tv.getText();
-            if (cs != null && cs.length() > 0 && tv.getWidth() > 0 && tv.getHeight() > 0) {
-                if (tv.getLayout() == null) {
+            if (cs != null && cs.length() > 0) {
+                if (tv.getWidth() <= 0 || tv.getHeight() <= 0) {
+                    texts.put(collapsed(tv, density)); // text with a zero-size box is invisible: report it, never skip it
+                } else if (tv.getLayout() == null) {
                     counters[0]++;
                 } else {
                     texts.put(describe(tv, density));
@@ -127,6 +129,23 @@ final class ClipProbe {
         o.put("h_dp", Math.round(v.getHeight() / density * 10f) / 10f);
         android.graphics.Rect r = new android.graphics.Rect();
         o.put("on_screen", v.getGlobalVisibleRect(r) && r.width() > 0 && r.height() > 0);
+        return o;
+    }
+
+    private static JSONObject collapsed(TextView tv, float density) throws JSONException {
+        JSONObject o = new JSONObject();
+        String text = tv.getText().toString();
+        o.put("text", text.length() > 60 ? text.substring(0, 60) : text);
+        o.put("class", tv.getClass().getName());
+        o.put("id", idName(tv));
+        o.put("size_sp", Math.round(tv.getTextSize() / density * 100f) / 100f);
+        o.put("x", 0);
+        o.put("y", 0);
+        o.put("w", tv.getWidth());
+        o.put("h", tv.getHeight());
+        JSONArray kinds = new JSONArray();
+        kinds.put("collapsed-to-zero");
+        o.put("clip_kinds", kinds);
         return o;
     }
 
@@ -165,7 +184,7 @@ final class ClipProbe {
         }
         int availW = tv.getWidth() - tv.getCompoundPaddingLeft() - tv.getCompoundPaddingRight();
         for (int i = 0; i < lines; i++) {
-            if (layout.getLineWidth(i) > availW + 1) {
+            if (layout.getLineMax(i) > availW + 1) { // getLineMax ignores trailing spaces; getLineWidth counts them and gave false alarms
                 kinds.put("wider-than-box");
                 break;
             }

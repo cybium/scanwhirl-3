@@ -25,10 +25,10 @@ def findings(probe, allowed_sp):
     for t in probe.get("texts", []):
         for k in t.get("clip_kinds", []):
             out.append(dict(kind=k, text=t["text"], cls=t.get("class", ""), id=t.get("id", "")))
-        if abs(fs - 1.0) < 0.001 and round(t.get("size_sp", 0)) not in allowed_sp and abs(t.get("size_sp", 0) - round(t.get("size_sp", 0))) < 0.06:
-            out.append(dict(kind="type-scale", text=t["text"], cls=t.get("class", ""), id=t.get("id", ""), size_sp=t.get("size_sp")))
-        elif abs(fs - 1.0) < 0.001 and abs(t.get("size_sp", 0) - round(t.get("size_sp", 0))) >= 0.06:
-            out.append(dict(kind="type-scale", text=t["text"], cls=t.get("class", ""), id=t.get("id", ""), size_sp=t.get("size_sp")))
+        if abs(fs - 1.0) < 0.001:  # at font scale 1.0 size_sp is exactly the sp the code asked for
+            sp = t.get("size_sp", 0)
+            if abs(sp - round(sp)) >= 0.06 or round(sp) not in allowed_sp:
+                out.append(dict(kind="type-scale", text=t["text"], cls=t.get("class", ""), id=t.get("id", ""), size_sp=sp))
     return out
 
 

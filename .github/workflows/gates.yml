@@ -9,6 +9,11 @@ on:
   push:
     branches: ['m[0-9]/**', 's3/**', '!m0/adr01-**']
   workflow_dispatch:
+    inputs:
+      component:
+        description: 'Screen to open for the app job (package/Activity). Default is the launcher.'
+        required: false
+        default: 'com.scanwhirl.app.v3test/org.scanwhirl.app.MainActivity'
 permissions:
   contents: read
 concurrency:
@@ -120,7 +125,7 @@ jobs:
           target: google_apis
           arch: x86_64
           disable-animations: true
-          script: python3 -I gate/device_run.py app --apk app/build/outputs/apk/debug/app-debug.apk --package com.scanwhirl.app.v3test --component com.scanwhirl.app.v3test/org.scanwhirl.app.MainActivity
+          script: python3 -I gate/device_run.py app --apk app/build/outputs/apk/debug/app-debug.apk --package com.scanwhirl.app.v3test --component ${{ inputs.component || 'com.scanwhirl.app.v3test/org.scanwhirl.app.MainActivity' }}
       - name: Verdict (fails the job unless every required gate is PASS)
         run: python3 -I gate/verdict.py app
       - uses: actions/upload-artifact@v4

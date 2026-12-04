@@ -3,6 +3,7 @@ package org.scanwhirl.gatecontrol;
 import android.app.Activity;
 import android.os.Bundle;
 import android.text.TextUtils;
+import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
@@ -31,7 +32,8 @@ public class ControlMainActivity extends Activity {
 
         // BAD 3: a wrap_content label inside a parent that is too short and cuts it.
         FrameLayout box = new FrameLayout(this);
-        box.addView(Ui.text(this, "CTL-PARENT-CUT" + LONG, 14), Ui.frameWrap());
+        // the child has its own tall box; the short parent cuts it (a wrap_content child would be squeezed instead, which the other check sees)
+        box.addView(Ui.text(this, "CTL-PARENT-CUT" + LONG, 14), new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.dp(this, 150)));
         col.addView(box, Ui.fixed(this, 0, 24));
 
         // BAD 4: a text size that is not on the scale (13 sp).

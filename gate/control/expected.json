@@ -9,7 +9,8 @@
   ],
   "offscreen": [
     {"prefix": "CTL-OFFSCREEN-TOP", "kinds": []},
-    {"prefix": "CTL-OFFSCREEN-BOTTOM", "kinds_any_prefix": ["cut-by-parent", "off-window"]}
+    {"prefix": "CTL-OFFSCREEN-BOTTOM", "kinds_any_prefix": ["collapsed", "cut-by-parent", "off-window"]},
+    {"prefix": "CTL-OFFSCREEN-FAR", "kinds_any_prefix": ["cut-by-parent", "off-window"]}
   ],
   "scroll": [
     {"prefix": "CTL-SCROLL-TOP", "kinds": []},
