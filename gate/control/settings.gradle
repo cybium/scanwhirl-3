@@ -1,0 +1,10 @@
+// LEAD-OWNED negative-control app. Not part of the product; built by CI only to prove that the probe and the dump check can fail.
+pluginManagement { repositories { google(); mavenCentral(); gradlePluginPortal() } }
+dependencyResolutionManagement {
+    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
+    repositories { google(); mavenCentral() }
+}
+rootProject.name = 'GateControl'
+include ':app'
+include ':swprobe'
+project(':swprobe').projectDir = file('../probe')

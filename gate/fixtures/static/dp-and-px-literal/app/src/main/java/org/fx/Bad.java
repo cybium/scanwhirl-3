@@ -1,0 +1,1 @@
+package org.fx; class Bad { void f(){ int p = dp(8); view.setPadding(10, 10, 10, 10); } }

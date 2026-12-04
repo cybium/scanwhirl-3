@@ -1,0 +1,79 @@
+name: ADR-01 measure
+# LEAD-OWNED. Measures APK size, cold build time, forbidden patterns and (if a gallery exists) 48 dp / clipping at
+# font scale 1.0 and 2.0. Runs only on branches m0/adr01-*. Reads the repo; builds an UNSIGNED release APK; no secrets, no upload.
+on:
+  push:
+    branches: ['m0/adr01-**']
+permissions:
+  contents: read
+concurrency:
+  group: adr01-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  measure:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+          cache-disabled: true
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Forbidden-pattern scan (measured, does not fail this job)
+        run: python3 -I gate/forbidden.py --json forbidden.json || true
+      - name: Build debug (timed)
+        run: |
+          s=$(date +%s)
+          gradle :app:assembleDebug --console=plain
+          e=$(date +%s)
+          echo "debug_build_s=$((e-s))" >> measure.txt
+      - name: Build release with R8 (timed, unsigned)
+        run: |
+          s=$(date +%s)
+          gradle -I tools/adr01-minify.init.gradle :app:assembleRelease --console=plain
+          e=$(date +%s)
+          echo "release_build_s=$((e-s))" >> measure.txt
+          ls -l app/build/outputs/apk/release/ || true
+      - name: Does a debug gallery exist?
+        id: gallery
+        run: |
+          if grep -q GalleryActivity app/src/main/AndroidManifest.xml 2>/dev/null; then echo "yes=1" >> "$GITHUB_OUTPUT"; else echo "yes=0" >> "$GITHUB_OUTPUT"; fi
+      - name: Enable emulator acceleration
+        if: steps.gallery.outputs.yes == '1'
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Open the gallery on an emulator at font scale 1.0 and 2.0
+        if: steps.gallery.outputs.yes == '1'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 36
+          target: google_apis
+          arch: x86_64
+          disable-animations: true
+          script: bash tools/adr01-device.sh app/build/outputs/apk/debug/app-debug.apk
+      - name: Summary
+        if: always()
+        run: |
+          python3 -I tools/adr01_report.py | tee summary.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: adr01-measure
+          path: |
+            summary.md
+            measure.txt
+            forbidden.json
+            evidence/*.png
+            evidence/*.txt
+            evidence/*.xml
+          if-no-files-found: ignore
+          retention-days: 7

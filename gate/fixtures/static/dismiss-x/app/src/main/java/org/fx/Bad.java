@@ -1,0 +1,1 @@
+package org.fx; class Bad { void f(){ b.setText("Cancel"); i.setImageResource(R.drawable.ic_close); } }

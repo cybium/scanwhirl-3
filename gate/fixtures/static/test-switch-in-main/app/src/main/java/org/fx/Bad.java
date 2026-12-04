@@ -1,0 +1,1 @@
+package org.fx; class Bad { boolean forcePro = true; }

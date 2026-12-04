@@ -1,0 +1,54 @@
+package org.scanwhirl.gatecontrol;
+
+import android.app.Activity;
+import android.os.Bundle;
+import android.text.TextUtils;
+import android.widget.FrameLayout;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/** One good label and every kind of bad one the gates must be able to catch. See gate/control/expected.json. */
+public class ControlMainActivity extends Activity {
+    private static final String LONG = " this sentence is long enough to need three lines on a phone, and every word of it must stay visible";
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout col = Ui.column(this);
+
+        // GOOD: wraps and grows. Must produce no clip finding at any font scale.
+        col.addView(Ui.text(this, "CTL-OK" + LONG, 14), Ui.wrap());
+
+        // BAD 1: text taller than its own fixed-height box.
+        TextView fixed = Ui.text(this, "CTL-FIXED" + LONG, 14);
+        col.addView(fixed, Ui.fixed(this, 0, 20));
+
+        // BAD 2: ellipsized label (this is the thing the grep gate bans; the probe must also see it at run time).
+        TextView dots = Ui.text(this, "CTL-ELLIPSIS this label has been told to end in dots inside a narrow box", 14);
+        dots.setSingleLine(true);
+        dots.setEllipsize(TextUtils.TruncateAt.END);
+        col.addView(dots, Ui.fixed(this, 120, 24));
+
+        // BAD 3: a wrap_content label inside a parent that is too short and cuts it.
+        FrameLayout box = new FrameLayout(this);
+        box.addView(Ui.text(this, "CTL-PARENT-CUT" + LONG, 14), Ui.frameWrap());
+        col.addView(box, Ui.fixed(this, 0, 24));
+
+        // BAD 4: a text size that is not on the scale (13 sp).
+        col.addView(Ui.text(this, "CTL-SCALE13 off-scale text size", 13), Ui.wrap());
+
+        // BAD 5: a clickable 40 dp x 40 dp target. GOOD 5b: a clickable 56 dp x 56 dp target.
+        TextView small = Ui.text(this, "40", 11);
+        small.setClickable(true);
+        small.setContentDescription("CTL-TARGET40");
+        small.setBackgroundColor(0xFFCCCCCC);
+        col.addView(small, Ui.fixed(this, 40, 40));
+        TextView big = Ui.text(this, "56", 11);
+        big.setClickable(true);
+        big.setContentDescription("CTL-TARGET56");
+        big.setBackgroundColor(0xFFCCCCCC);
+        col.addView(big, Ui.fixed(this, 56, 56));
+
+        setContentView(col);
+    }
+}

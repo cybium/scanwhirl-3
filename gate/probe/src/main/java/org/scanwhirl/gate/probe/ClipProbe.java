@@ -1,0 +1,212 @@
+﻿package org.scanwhirl.gate.probe;
+
+import android.app.Activity;
+import android.text.Layout;
+import android.util.DisplayMetrics;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.EditText;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import java.lang.reflect.Field;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * LEAD-OWNED probe. Lives in gate/probe, outside every path the builder may edit. CI injects it into debug builds only.
+ * It walks the real view tree of every window it can see and records, for each visible text view:
+ *   - the layout against the view's own box (taller / wider / ellipsized / cut by a line limit),
+ *   - the view's box against every non-scrolling ancestor (a parent that cuts it) and against the window,
+ *   - its text size in sp (at font scale 1.0, px / density).
+ * It never decides pass or fail: gate/probe_check.py reads the JSON and decides.
+ */
+final class ClipProbe {
+    private static final String[] SCROLLERS = {"ScrollView", "HorizontalScrollView", "NestedScrollView", "AbsListView",
+            "ListView", "GridView", "RecyclerView", "ViewPager", "ViewPager2"};
+
+    private ClipProbe() {}
+
+    static JSONObject scan(Activity resumed) throws JSONException {
+        JSONObject out = new JSONObject();
+        List<View> roots = new ArrayList<View>();
+        String windows = "activity-only";
+        List<View> all = allWindowRoots();
+        if (all != null) {
+            roots.addAll(all);
+            windows = "all-windows";
+        } else if (resumed != null) {
+            roots.add(resumed.getWindow().getDecorView());
+        }
+        JSONArray texts = new JSONArray();
+        int[] counters = new int[2]; // 0 = skipped without layout, 1 = views visited
+        float fontScale = 1.0f;
+        float density = 1.0f;
+        int shownRoots = 0;
+        for (View root : roots) {
+            if (root == null || !root.isShown()) {
+                continue;
+            }
+            shownRoots++;
+            DisplayMetrics dm = root.getResources().getDisplayMetrics();
+            density = dm.density;
+            fontScale = root.getResources().getConfiguration().fontScale;
+            walk(root, density, texts, counters);
+        }
+        out.put("windows", windows);
+        out.put("window_count", shownRoots);
+        out.put("font_scale", fontScale);
+        out.put("density", density);
+        out.put("views_visited", counters[1]);
+        out.put("texts_without_layout", counters[0]);
+        out.put("texts", texts);
+        return out;
+    }
+
+    @SuppressWarnings("unchecked")
+    private static List<View> allWindowRoots() {
+        try {
+            Class<?> c = Class.forName("android.view.WindowManagerGlobal");
+            Object g = c.getMethod("getInstance").invoke(null);
+            Field f = c.getDeclaredField("mViews");
+            f.setAccessible(true);
+            Object v = f.get(g);
+            if (v instanceof List) {
+                return new ArrayList<View>((List<View>) v);
+            }
+        } catch (Throwable ignored) {
+            // hidden API blocked: the caller falls back to the resumed activity only and says so in the output
+        }
+        return null;
+    }
+
+    private static void walk(View v, float density, JSONArray texts, int[] counters) throws JSONException {
+        if (v.getVisibility() != View.VISIBLE) {
+            return;
+        }
+        counters[1]++;
+        if (v instanceof TextView && !(v instanceof EditText)) {
+            TextView tv = (TextView) v;
+            CharSequence cs = tv.getText();
+            if (cs != null && cs.length() > 0 && tv.getWidth() > 0 && tv.getHeight() > 0) {
+                if (tv.getLayout() == null) {
+                    counters[0]++;
+                } else {
+                    texts.put(describe(tv, density));
+                }
+            }
+        }
+        if (v instanceof ViewGroup) {
+            ViewGroup g = (ViewGroup) v;
+            for (int i = 0; i < g.getChildCount(); i++) {
+                walk(g.getChildAt(i), density, texts, counters);
+            }
+        }
+    }
+
+    private static JSONObject describe(TextView tv, float density) throws JSONException {
+        Layout layout = tv.getLayout();
+        JSONObject o = new JSONObject();
+        String text = tv.getText().toString();
+        o.put("text", text.length() > 60 ? text.substring(0, 60) : text);
+        o.put("class", tv.getClass().getName());
+        o.put("id", idName(tv));
+        o.put("size_sp", Math.round(tv.getTextSize() / density * 100f) / 100f);
+        int[] loc = new int[2];
+        tv.getLocationOnScreen(loc);
+        o.put("x", loc[0]);
+        o.put("y", loc[1]);
+        o.put("w", tv.getWidth());
+        o.put("h", tv.getHeight());
+        JSONArray kinds = new JSONArray();
+
+        int lines = layout.getLineCount();
+        boolean ellipsized = false;
+        for (int i = 0; i < lines; i++) {
+            if (layout.getEllipsisCount(i) > 0) {
+                ellipsized = true;
+            }
+        }
+        if (ellipsized) {
+            kinds.put("ellipsized");
+        }
+        if (lines > 0 && layout.getLineEnd(lines - 1) < tv.getText().toString().trim().length()) {
+            kinds.put("cut-by-line-limit");
+        }
+        int availH = tv.getHeight() - tv.getCompoundPaddingTop() - tv.getCompoundPaddingBottom();
+        if (layout.getHeight() > availH + 1) {
+            kinds.put("taller-than-box");
+        }
+        int availW = tv.getWidth() - tv.getCompoundPaddingLeft() - tv.getCompoundPaddingRight();
+        for (int i = 0; i < lines; i++) {
+            if (layout.getLineWidth(i) > availW + 1) {
+                kinds.put("wider-than-box");
+                break;
+            }
+        }
+        String cut = cutByAncestor(tv);
+        if (cut != null) {
+            kinds.put(cut);
+        }
+        o.put("clip_kinds", kinds);
+        return o;
+    }
+
+    /** Box of the text view in each ancestor's coordinates, up to the first scrolling ancestor. */
+    private static String cutByAncestor(View tv) {
+        int left = 0;
+        int top = 0;
+        int right = tv.getWidth();
+        int bottom = tv.getHeight();
+        View cur = tv;
+        while (cur.getParent() instanceof View) {
+            View p = (View) cur.getParent();
+            left += cur.getLeft() - p.getScrollX();
+            right += cur.getLeft() - p.getScrollX();
+            top += cur.getTop() - p.getScrollY();
+            bottom += cur.getTop() - p.getScrollY();
+            if (isScroller(p)) {
+                return null; // scrolling content may legitimately extend past its viewport
+            }
+            if (p instanceof ViewGroup && ((ViewGroup) p).getClipChildren()) {
+                int pw = p.getWidth();
+                int ph = p.getHeight();
+                if (left < -1 || top < -1 || right > pw + 1 || bottom > ph + 1) {
+                    String name = p.getClass().getSimpleName();
+                    boolean isRoot = !(p.getParent() instanceof View);
+                    return (isRoot ? "off-window:" : "cut-by-parent:") + name;
+                }
+            }
+            cur = p;
+        }
+        return null;
+    }
+
+    private static boolean isScroller(View v) {
+        Class<?> c = v.getClass();
+        while (c != null && c != Object.class) {
+            String n = c.getSimpleName();
+            for (String s : SCROLLERS) {
+                if (n.equals(s)) {
+                    return true;
+                }
+            }
+            c = c.getSuperclass();
+        }
+        return false;
+    }
+
+    private static String idName(View v) {
+        if (v.getId() == View.NO_ID) {
+            return "";
+        }
+        try {
+            return v.getResources().getResourceEntryName(v.getId());
+        } catch (Exception e) {
+            return "";
+        }
+    }
+}

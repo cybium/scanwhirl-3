@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LEAD-OWNED. Debug-only probe provider; merged into the app only when CI injects this module as debugImplementation. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <provider
+            android:name="org.scanwhirl.gate.probe.ProbeProvider"
+            android:authorities="${applicationId}.swprobe"
+            android:exported="true"
+            android:initOrder="1000" />
+    </application>
+</manifest>
