@@ -206,10 +206,12 @@ final class ClipProbe {
         View cur = tv;
         while (cur.getParent() instanceof View) {
             View p = (View) cur.getParent();
-            left += cur.getLeft() - p.getScrollX();
-            right += cur.getLeft() - p.getScrollX();
-            top += cur.getTop() - p.getScrollY();
-            bottom += cur.getTop() - p.getScrollY();
+            int dx = cur.getLeft() + Math.round(cur.getTranslationX()) - p.getScrollX();
+            int dy = cur.getTop() + Math.round(cur.getTranslationY()) - p.getScrollY();
+            left += dx;
+            right += dx;
+            top += dy;
+            bottom += dy;
             if (isScroller(p)) {
                 return null; // scrolling content may legitimately extend past its viewport
             }
