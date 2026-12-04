@@ -127,7 +127,7 @@ def workflow_problems(text):
         if "continue-on-error" in s:
             problems.append("a verdict step has continue-on-error")
     for need in ("gate/controls_offline.py", "gate/forbidden.py --record app-static", "gate/premerge.py range", "gate/apk_check.py perms",
-                 "gate/device_run.py control", "gate/device_run.py app", "tools/probe.init.gradle",
+                 "gate/device_run.py control", "gate/device_run.py app", "gate/merge_status.py", "tools/probe.init.gradle",
                  "gate/screens_check.py static", "gate/screens_check.py apk", "api-level: 34", "gate/ci_avd.py"):
         if need not in text:
             problems.append(f"workflow no longer runs: {need}")
@@ -226,6 +226,9 @@ def main():
     results.append(common.record("ctl-c48-logic", not p, "all-clickables 48 dp logic finds the small and below-the-fold targets and lists nested ones" if not p else "; ".join(p)))
     p = screens_check.selftest()
     results.append(common.record("ctl-screens", not p, "unlisted Activity, unlisted alias and uncounted dialog caught; the control app's deliberately unlisted Activity is reported; clean case silent" if not p else "; ".join(p)))
+    import merge_status
+    p = merge_status.selftest()
+    results.append(common.record("ctl-merge-logic", not p, "a FAIL in any parallel job wins, a missing job leaves its checks missing (FAIL), unreadable files fail" if not p else "; ".join(p)))
     import swap_check
     p = swap_check.selftest()
     results.append(common.record("ctl-swap-logic", not p, "pixel counting and the verdict catch a leftover old colour, a missing loud look, a wrong-size or missing screenshot" if not p else "; ".join(p)))

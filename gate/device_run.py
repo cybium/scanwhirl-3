@@ -391,7 +391,7 @@ def run_chain(pkg, chain, scale, sets, first, loud=False):
             save_failure(sid + mark, scale)
 
 
-def app(apk, pkg):
+def app(apk, pkg, phase="all"):
     from screens_check import screens
     spec = screens()["app"]
     if pkg != spec["package"]:
@@ -399,7 +399,7 @@ def app(apk, pkg):
     prepare(apk, "app-device-match")
     try:
         sets = push_seeds(pkg)
-        for scale in SCALES:
+        for scale in (SCALES if phase == "all" else [s for s in SCALES if s == phase]):  # CI runs the phases in parallel jobs
             sh(f"settings put system font_scale {scale}")
             for i, chain in enumerate(spec["chains"]):
                 run_chain(pkg, chain, scale, sets, first=(i == 0))
@@ -409,12 +409,13 @@ def app(apk, pkg):
             run(PY + ["gate/probe_check.py", "screens", "--kind", "c48", "--scale", scale, "--name", f"app-c48-{scale}"])
             run(PY + ["gate/dump_check.py", "--screens-scale", scale, "--density", str(DEV["density"]), "--package", pkg, "--name", f"app-dump-{scale}"])
         # theme-swap gate: the main screens again, in the garish debug-only look, at font 1.0
-        import swap_check
-        sh("settings put system font_scale 1.0")
-        for chain in spec["chains"]:
-            if chain["id"] in swap_check.LOUD_CHAINS:
-                run_chain(pkg, chain, "1.0", sets, first=False, loud=True)
-        run(PY + ["gate/swap_check.py", "screens", "--name", "app-swap-colours"])
+        if phase in ("all", "loud"):
+            import swap_check
+            sh("settings put system font_scale 1.0")
+            for chain in spec["chains"]:
+                if chain["id"] in swap_check.LOUD_CHAINS:
+                    run_chain(pkg, chain, "1.0", sets, first=False, loud=True)
+            run(PY + ["gate/swap_check.py", "screens", "--name", "app-swap-colours"])
     finally:
         restore()
 
@@ -424,13 +425,14 @@ def main():
     ap.add_argument("mode", choices=["control", "app"])
     ap.add_argument("--apk", required=True)
     ap.add_argument("--package")
+    ap.add_argument("--phase", choices=["all", "1.0", "2.0", "loud"], default="all", help="app mode: which part to run (CI runs one phase per parallel job)")
     a = ap.parse_args()
     if a.mode == "control":
         control(a.apk)
     else:
         if not a.package:
             common.broken("app mode needs --package")
-        app(a.apk, a.package)
+        app(a.apk, a.package, a.phase)
 
 
 if __name__ == "__main__":

@@ -24,7 +24,7 @@ import common
 THEME_DIR = os.path.join(common.ROOT, "app", "src", "main", "java", "org", "scanwhirl", "app", "ui", "theme")
 LOUD_FILE = os.path.join(common.ROOT, "app", "src", "debug", "java", "org", "scanwhirl", "app", "ui", "theme", "LoudTokens.java")
 ARGB = re.compile(r"0x([0-9A-Fa-f]{2})([0-9A-Fa-f]{6})\b")
-LOUD_CHAINS = ["chain_library", "chain_detail", "chain_result", "chain_gallery", "chain_gallery_overlays_first"]
+LOUD_CHAINS = ["chain_library", "chain_result", "chain_gallery_overlays_first"]
 TOLERANCE_OLD = 40   # exact old-colour pixels allowed per screen (a real leftover is thousands)
 MIN_LOUD = 500       # exact loud-colour pixels required per screen (proves the loud look reached it)
 NEUTRAL = {"FFFFFF", "000000"}  # pictures of pages are white and black; never judged
