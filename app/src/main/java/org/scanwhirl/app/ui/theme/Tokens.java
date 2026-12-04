@@ -61,6 +61,9 @@ public final class Tokens {
     public static final String FONT_REGULAR = "sans-serif";
     public static final String FONT_MEDIUM = "sans-serif-medium";
 
+    // ---- not a theme colour: the white a PDF page is drawn on when a picture is turned into a page ----
+    public static final int PAGE_WHITE = 0xFFFFFFFF;
+
     // ---- state strength ----
     public static final float ALPHA_DISABLED = 0.38f;
     public static final float ALPHA_PRESSED = 0.12f;
