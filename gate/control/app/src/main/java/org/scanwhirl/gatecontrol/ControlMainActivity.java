@@ -51,6 +51,13 @@ public class ControlMainActivity extends Activity {
         big.setBackgroundColor(0xFFCCCCCC);
         col.addView(big, Ui.fixed(this, 56, 56));
 
+        // BAD 6: one long word in a box that is too narrow for it: the word is broken in the middle.
+        // GOOD 6b: ordinary words in a box that is wide enough for its longest piece: wraps at spaces and hyphens only.
+        TextView split = Ui.text(this, "CTL-SPLIT-BAD Supercalifragilisticexpialidocious", 14);
+        col.addView(split, new LinearLayout.LayoutParams(Ui.dp(this, 90), ViewGroup.LayoutParams.WRAP_CONTENT));
+        TextView fine = Ui.text(this, "CTL-SPLIT-OK short words wrap at spaces", 14);
+        col.addView(fine, new LinearLayout.LayoutParams(Ui.dp(this, 170), ViewGroup.LayoutParams.WRAP_CONTENT));
+
         setContentView(col);
     }
 }

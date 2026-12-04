@@ -380,6 +380,19 @@ final class ClipProbe {
         if (cut != null) {
             kinds.put(cut);
         }
+        // a word broken in the middle because its box is too narrow ("Librar" / "y"): the text is all there, but it reads as a bug
+        CharSequence all = tv.getText();
+        for (int i = 0; i < lines - 1; i++) {
+            int end = layout.getLineEnd(i);
+            if (end > 0 && end < all.length()) {
+                char before = all.charAt(end - 1);
+                char after = all.charAt(end);
+                if (!Character.isWhitespace(before) && !Character.isWhitespace(after) && "-\u2010\u2011\u2012\u2013\u2014/".indexOf(before) < 0) {
+                    kinds.put("word-split");
+                    break;
+                }
+            }
+        }
         // numbers behind the decision, so a finding (or a false alarm) can be explained from the JSON alone
         float maxWidth = 0f;
         float maxMax = 0f;
