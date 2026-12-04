@@ -4,6 +4,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.Configuration;
 
+import org.scanwhirl.app.R;
 import org.scanwhirl.app.ui.theme.CyanDarkTokens;
 import org.scanwhirl.app.ui.theme.CyanLightTokens;
 import org.scanwhirl.app.ui.theme.Palette;
@@ -74,6 +75,11 @@ public final class Theme {
 
     public static boolean isDark() {
         return dark;
+    }
+
+    /** The in-app logo drawable for the current look (a later milestone swaps it per look). */
+    public static int logoRes() {
+        return R.drawable.ic_scan;
     }
 
     /** Saves the chosen mode and re-resolves the palette. The caller then recreates its Activity. */

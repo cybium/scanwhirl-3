@@ -37,11 +37,7 @@ public final class AppDialog {
     public static Dialog show(Activity a, CharSequence title, CharSequence message,
                               CharSequence keepLabel, CharSequence confirmLabel,
                               boolean confirmIsDestructive, Runnable onConfirm) {
-        final Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
-        Window window = dialog.getWindow();
-        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
-        WindowCompat.setDecorFitsSystemWindows(window, false);
+        final Dialog dialog = newDialog(a);
 
         Palette p = Theme.palette();
         final FrameLayout root = new FrameLayout(a);
@@ -115,6 +111,83 @@ public final class AppDialog {
         dialog.setContentView(root);
         dialog.show();
         ViewCompat.requestApplyInsets(root);
+        return dialog;
+    }
+
+    /**
+     * A message dialog with one text button at the end. Tapping the scrim or pressing system back
+     * closes it. It is built on exactly the same dialog site as {@link #show}.
+     */
+    public static Dialog showMessage(Activity a, CharSequence title, CharSequence message,
+                                     CharSequence buttonLabel) {
+        final Dialog dialog = newDialog(a);
+
+        Palette p = Theme.palette();
+        final FrameLayout root = new FrameLayout(a);
+        root.setBackground(new ColorDrawable(p.scrim));
+
+        LinearLayout card = new LinearLayout(a);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackground(Ui.rounded(a, p.card, p.cardBorder, Tokens.DP_HAIRLINE, Tokens.DP_R4));
+        int pad = Ui.px(a, Tokens.DP_SPACE_3);
+        card.setPaddingRelative(pad, pad, pad, pad);
+        card.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+
+        TextView titleView = Ui.text(a, Ui.Role.SHEET_TITLE, title);
+        card.addView(titleView, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+        TextView messageView = Ui.text(a, Ui.Role.BODY, message);
+        Ui.setMuted(messageView);
+        LinearLayout.LayoutParams messageLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        messageLp.topMargin = Ui.px(a, Tokens.DP_SPACE_1);
+        card.addView(messageView, messageLp);
+
+        TextView button = Buttons.text(a, buttonLabel, 0, () -> dialog.dismiss());
+        LinearLayout.LayoutParams buttonLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        buttonLp.gravity = Gravity.END;
+        buttonLp.topMargin = Ui.px(a, Tokens.DP_SPACE_3);
+        card.addView(button, buttonLp);
+
+        FrameLayout.LayoutParams cardLp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER);
+        cardLp.setMarginStart(Ui.px(a, Tokens.DP_INSET));
+        cardLp.setMarginEnd(Ui.px(a, Tokens.DP_INSET));
+        root.addView(card, cardLp);
+        root.setOnTouchListener((v, event) -> {
+            if (event.getActionMasked() == MotionEvent.ACTION_UP) {
+                Rect bounds = new Rect();
+                boolean inside = card.getGlobalVisibleRect(bounds)
+                        && bounds.contains((int) event.getRawX(), (int) event.getRawY());
+                if (!inside) dialog.dismiss();
+            }
+            return true;
+        });
+
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout());
+            int bottom = Math.max(bars.bottom,
+                    insets.getInsets(WindowInsetsCompat.Type.ime()).bottom);
+            v.setPadding(bars.left, bars.top, bars.right, bottom);
+            return WindowInsetsCompat.CONSUMED;
+        });
+
+        dialog.setContentView(root);
+        dialog.show();
+        ViewCompat.requestApplyInsets(root);
+        return dialog;
+    }
+
+    /** The one place a dialog window is created, so both factories share a single dialog site. */
+    private static Dialog newDialog(Activity a) {
+        Dialog dialog = new Dialog(a, android.R.style.Theme_Translucent_NoTitleBar);
+        Window window = dialog.getWindow();
+        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
+        window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
+        WindowCompat.setDecorFitsSystemWindows(window, false);
         return dialog;
     }
 }
