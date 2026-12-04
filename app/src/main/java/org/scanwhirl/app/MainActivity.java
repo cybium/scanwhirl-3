@@ -722,9 +722,9 @@ public class MainActivity extends ComponentActivity {
     }
     static String size(long bytes){
         NumberFormat n=NumberFormat.getNumberInstance(Locale.getDefault());n.setMaximumFractionDigits(1);
-        if(bytes>=1_000_000)return n.format(bytes/1_000_000d)+" MB";
-        if(bytes>=1000)return n.format(bytes/1000d)+" KB";
-        return n.format(bytes)+" B";
+        if(bytes>=1_000_000)return n.format(bytes/1_000_000d)+"\u00A0MB";
+        if(bytes>=1000)return n.format(bytes/1000d)+"\u00A0KB";
+        return n.format(bytes)+"\u00A0B";
     }
     private void dropResult(){if(result!=null)result.file.delete();result=null;savedResult=null;}
     private void back(){
