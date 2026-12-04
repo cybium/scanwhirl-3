@@ -185,6 +185,14 @@ def do_step(step):
     if "sleep" in step:
         time.sleep(step["sleep"])
         return
+    if "scroll" in step:  # n > 0 scrolls down n pages, n < 0 scrolls back up (one page = a long swipe of about 500 dp)
+        n = int(step["scroll"])
+        for _ in range(abs(n)):
+            a, b = (H * 5 // 6, H // 5) if n > 0 else (H // 5, H * 5 // 6)
+            sh(f"input swipe {W // 2} {a} {W // 2} {b} 600")
+            time.sleep(1)
+        time.sleep(1)
+        return
     if step.get("back"):
         sh("input keyevent 4")
         time.sleep(1)

@@ -315,18 +315,101 @@
         "activity": "org.scanwhirl.app.gallery.GalleryActivity",
         "screens": [
           {
-            "id": "gallery_theme_a",
+            "id": "gallery_light_1",
             "kind": "screen",
-            "title": "Debug component gallery in the first theme (the emulator is in day mode, so Light)",
+            "title": "Debug component gallery, Light (the emulator is in day mode), part 1",
             "steps": []
           },
           {
-            "id": "gallery_theme_b",
+            "id": "gallery_light_2",
             "kind": "screen",
-            "title": "Debug component gallery after tapping the theme button (Dark)",
+            "title": "Debug component gallery, Light (the emulator is in day mode), part 2",
             "steps": [
               {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_light_3",
+            "kind": "screen",
+            "title": "Debug component gallery, Light (the emulator is in day mode), part 3",
+            "steps": [
+              {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_light_4",
+            "kind": "screen",
+            "title": "Debug component gallery, Light (the emulator is in day mode), part 4",
+            "steps": [
+              {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_light_5",
+            "kind": "screen",
+            "title": "Debug component gallery, Light (the emulator is in day mode), part 5",
+            "steps": [
+              {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_dark_1",
+            "kind": "screen",
+            "title": "Debug component gallery, Dark, part 1",
+            "steps": [
+              {
+                "scroll": -8
+              },
+              {
                 "tap": "Switch to"
+              }
+            ]
+          },
+          {
+            "id": "gallery_dark_2",
+            "kind": "screen",
+            "title": "Debug component gallery, Dark, part 2",
+            "steps": [
+              {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_dark_3",
+            "kind": "screen",
+            "title": "Debug component gallery, Dark, part 3",
+            "steps": [
+              {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_dark_4",
+            "kind": "screen",
+            "title": "Debug component gallery, Dark, part 4",
+            "steps": [
+              {
+                "scroll": 1
+              }
+            ]
+          },
+          {
+            "id": "gallery_dark_5",
+            "kind": "screen",
+            "title": "Debug component gallery, Dark, part 5",
+            "steps": [
+              {
+                "scroll": 1
               }
             ]
           }
