@@ -39,8 +39,8 @@ def check_app(probe, allowed_sp):
         return False, "probe saw no text at all (probe not working or screen empty)"
     f = findings(probe, allowed_sp)
     scale_note = "" if abs(probe.get("font_scale", 1.0) - 1.0) < 0.001 else " (type scale not evaluated at this font scale)"
-    if probe.get("windows") != "all-windows":
-        scale_note += " [WARNING: only the activity window was visible to the probe]"
+    if probe.get("windows") != "all-windows":  # dialogs and sheets would be invisible to the gate: coverage lost counts as a failure
+        return False, "the probe could only see the activity window, not dialogs or sheets (hidden API blocked): the gate cannot be trusted"
     if f:
         shown = "; ".join(f"{x['kind']} '{x['text'][:28]}'" for x in f[:8])
         return False, f"{n} texts at font scale {probe.get('font_scale')}, {len(f)} problems: {shown}{scale_note}"

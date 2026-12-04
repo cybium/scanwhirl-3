@@ -7,7 +7,7 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
-/** No scroll view. Two ways to lose a label off the end of the window: squeezed to nothing, or placed far below it. */
+/** No scroll view. Two ways to lose a label off the end of the window: squeezed to nothing, or moved far below it. */
 public class ControlOffscreenActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
@@ -20,7 +20,7 @@ public class ControlOffscreenActivity extends Activity {
         root.addView(col, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
         TextView far = Ui.text(this, "CTL-OFFSCREEN-FAR placed far below the window", 14);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        lp.topMargin = Ui.dp(this, 3000);
+        far.setTranslationY(Ui.dp(this, 3000)); // keeps its own full-size box but is drawn far below the window
         root.addView(far, lp);
         setContentView(root);
     }

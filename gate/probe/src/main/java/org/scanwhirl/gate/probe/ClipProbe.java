@@ -193,6 +193,19 @@ final class ClipProbe {
         if (cut != null) {
             kinds.put(cut);
         }
+        // numbers behind the decision, so a finding (or a false alarm) can be explained from the JSON alone
+        float maxWidth = 0f;
+        float maxMax = 0f;
+        for (int i = 0; i < lines; i++) {
+            maxWidth = Math.max(maxWidth, layout.getLineWidth(i));
+            maxMax = Math.max(maxMax, layout.getLineMax(i));
+        }
+        o.put("avail_w", availW);
+        o.put("avail_h", availH);
+        o.put("layout_h", layout.getHeight());
+        o.put("lines", lines);
+        o.put("max_line_width", Math.round(maxWidth * 10f) / 10f);
+        o.put("max_line_max", Math.round(maxMax * 10f) / 10f);
         o.put("clip_kinds", kinds);
         return o;
     }
@@ -206,10 +219,12 @@ final class ClipProbe {
         View cur = tv;
         while (cur.getParent() instanceof View) {
             View p = (View) cur.getParent();
-            left += cur.getLeft() - p.getScrollX();
-            right += cur.getLeft() - p.getScrollX();
-            top += cur.getTop() - p.getScrollY();
-            bottom += cur.getTop() - p.getScrollY();
+            int dx = cur.getLeft() + Math.round(cur.getTranslationX()) - p.getScrollX();
+            int dy = cur.getTop() + Math.round(cur.getTranslationY()) - p.getScrollY();
+            left += dx;
+            right += dx;
+            top += dy;
+            bottom += dy;
             if (isScroller(p)) {
                 return null; // scrolling content may legitimately extend past its viewport
             }
