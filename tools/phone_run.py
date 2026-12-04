@@ -105,6 +105,7 @@ def run_chain(chain, mode, scale, sets, frames_dir, log):
         sh(f"pm clear {PKG}")
         dr.seed_library(PKG, sets, chain["seed"])
         seed_mode(mode)
+        demo_on()  # the status bar slipped back to the real clock after a few apps starts: set it again before every chain
         started = dr.start_app(PKG, f"{PKG}/{chain['activity']}")
         if started:
             break
@@ -122,6 +123,8 @@ def run_chain(chain, mode, scale, sets, frames_dir, log):
             for step in scr["steps"]:
                 dr.do_step(step)
             time.sleep(2.5)
+            demo_on()
+            time.sleep(1)
             frame(os.path.join(frames_dir, name + ".png"))
             log.append(dict(frame=name, ok=True, title=scr.get("title", "")))
         except Exception as e:
