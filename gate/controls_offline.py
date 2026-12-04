@@ -80,6 +80,13 @@ def dump_controls(min_dp=dump_check.MIN_DP):
 def workflow_problems(text):
     """The verdict step must be able to fail its job: no pipe, no '|| true', no continue-on-error, one per job."""
     problems = []
+    try:  # a workflow file GitHub cannot read never runs at all (a colon in a step name did exactly that): parse it when a YAML reader is present
+        import yaml
+        yaml.safe_load(text)
+    except ImportError:
+        pass
+    except Exception as e:
+        problems.append(f"the workflow is not valid YAML: {str(e)[:120]}")
     steps = re.split(r"\n      - ", text)
     verdict_steps = [s for s in steps if re.search(r"run:\s*python3 -I gate/verdict\.py (controls|app)\b", s)]
     if len(verdict_steps) != 2:
@@ -102,6 +109,15 @@ def workflow_controls():
     wf = os.path.join(common.ROOT, ".github", "workflows", "gates.yml")
     text = open(wf, encoding="utf-8").read()
     problems = workflow_problems(text)
+    try:
+        import yaml
+        yaml.safe_load(open(os.path.join(common.ROOT, ".github", "workflows", "capture-apk.yml"), encoding="utf-8"))
+        if not workflow_problems(text.replace("  group: gates-", "  group: gates: ")):
+            problems.append("a workflow that is not valid YAML is not caught")
+    except ImportError:
+        pass
+    except Exception as e:
+        problems.append(f"capture-apk.yml is not valid YAML: {str(e)[:120]}")
     # negative controls for this check itself
     piped = text.replace("verdict.py app", "verdict.py app | tee -a x")
     if not workflow_problems(piped):
