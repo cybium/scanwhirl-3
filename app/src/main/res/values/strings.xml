@@ -10,7 +10,7 @@
         <item quantity="one">%1$d PDF</item>
         <item quantity="other">%1$d PDFs</item>
     </plurals>
-    <string name="document_meta_date">%1$s · %2$s</string>
+    <string name="document_meta_date">%1$s ·&#160;%2$s</string>
     <string name="showing_newest_60">Showing the newest 60. Search to find older files.</string>
     <string name="start_with_scan">Start with a scan</string>
     <string name="empty_library_hint">Use Scan below, or import a PDF you already have.</string>
@@ -35,7 +35,7 @@
     <string name="import_a_pdf_subtitle">Keep an existing PDF intact.</string>
 
     <!-- Detail -->
-    <string name="document_meta_library">%1$s · In your Library</string>
+    <string name="document_meta_library">%1$s ·&#160;In your Library</string>
     <string name="opening_page">Opening page…</string>
     <string name="pdf_page_preview">PDF page preview</string>
     <string name="pdf_page_description">PDF page %1$d of %2$d</string>
@@ -48,7 +48,7 @@
 
     <!-- Compress -->
     <string name="compress_pdf_title">Compress PDF</string>
-    <string name="original_meta">Original · %1$s</string>
+    <string name="original_meta">Original ·&#160;%1$s</string>
     <string name="target_size_kb">Target size (KB)</string>
     <string name="target_hint">e.g. 500</string>
     <string name="target_description">Target size in kilobytes</string>
@@ -65,9 +65,9 @@
     <string name="result_note_saved">Original kept.</string>
     <string name="result_note_smaller">Compare previews before saving.</string>
     <string name="result_note_not_smaller">The original is still the smaller or equal option.</string>
-    <string name="result_sizes">%1$s → %2$s</string>
+    <string name="result_sizes">%1$s →&#160;%2$s</string>
     <string name="result_target">Target %1$s</string>
-    <string name="result_target_over">Target %1$s · %2$s over</string>
+    <string name="result_target_over">Target %1$s ·&#160;%2$s over</string>
     <string name="not_saved_yet">Not saved yet</string>
     <string name="compare_page_1">Compare page 1</string>
     <string name="compare_original">Original</string>
@@ -77,7 +77,7 @@
     <string name="try_another_size">Try another size</string>
     <string name="back_to_settings">Back to settings</string>
     <string name="open_pdf">Open PDF</string>
-    <string name="page_sheet_title">%1$s · Page 1</string>
+    <string name="page_sheet_title">%1$s ·&#160;Page 1</string>
     <string name="compressed_file_name">%1$s (compressed)</string>
 
     <!-- Sheets and dialogs -->

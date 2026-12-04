@@ -602,18 +602,19 @@ public class MainActivity extends ComponentActivity {
         tile.setFocusable(true);
         tile.setOnClickListener(v->openFullPage(label, f));
 
-        TextView title=Ui.text(this, Ui.Role.BODY_STRONG, label);
-        title.setGravity(Gravity.CENTER);
-        tile.addView(title, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
         ImageView image=new ImageView(this);
         image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         image.setBackground(Ui.rounded(this, p.paper, 0, 0, Tokens.DP_R1));
         LinearLayout.LayoutParams imageLp=new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.px(this, Tokens.DP_TILE_H));
-        imageLp.topMargin=Ui.px(this, Tokens.DP_SPACE_1);
         tile.addView(image, imageLp);
+
+        TextView title=Ui.text(this, Ui.Role.BODY_STRONG, label);
+        title.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams titleLp=new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        titleLp.topMargin=Ui.px(this, Tokens.DP_SPACE_1);
+        tile.addView(title, titleLp);
 
         int generation=renderId;
         io.execute(()->{
