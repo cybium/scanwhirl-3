@@ -1,4 +1,4 @@
-﻿package org.scanwhirl.gate.probe;
+package org.scanwhirl.gate.probe;
 
 import android.app.Activity;
 import android.text.Layout;
@@ -42,6 +42,7 @@ final class ClipProbe {
             roots.add(resumed.getWindow().getDecorView());
         }
         JSONArray texts = new JSONArray();
+        JSONArray clickables = new JSONArray();
         int[] counters = new int[2]; // 0 = skipped without layout, 1 = views visited
         float fontScale = 1.0f;
         float density = 1.0f;
@@ -54,7 +55,7 @@ final class ClipProbe {
             DisplayMetrics dm = root.getResources().getDisplayMetrics();
             density = dm.density;
             fontScale = root.getResources().getConfiguration().fontScale;
-            walk(root, density, texts, counters);
+            walk(root, density, texts, clickables, counters);
         }
         out.put("windows", windows);
         out.put("window_count", shownRoots);
@@ -63,6 +64,7 @@ final class ClipProbe {
         out.put("views_visited", counters[1]);
         out.put("texts_without_layout", counters[0]);
         out.put("texts", texts);
+        out.put("clickables", clickables);
         return out;
     }
 
@@ -83,11 +85,14 @@ final class ClipProbe {
         return null;
     }
 
-    private static void walk(View v, float density, JSONArray texts, int[] counters) throws JSONException {
+    private static void walk(View v, float density, JSONArray texts, JSONArray clickables, int[] counters) throws JSONException {
         if (v.getVisibility() != View.VISIBLE) {
             return;
         }
         counters[1]++;
+        if (v.isClickable() && v.isEnabled() && v.getWidth() > 0 && v.getHeight() > 0) {
+            clickables.put(describeClickable(v, density));
+        }
         if (v instanceof TextView && !(v instanceof EditText)) {
             TextView tv = (TextView) v;
             CharSequence cs = tv.getText();
@@ -102,9 +107,27 @@ final class ClipProbe {
         if (v instanceof ViewGroup) {
             ViewGroup g = (ViewGroup) v;
             for (int i = 0; i < g.getChildCount(); i++) {
-                walk(g.getChildAt(i), density, texts, counters);
+                walk(g.getChildAt(i), density, texts, clickables, counters);
             }
         }
+    }
+
+    /** Information only (the uiautomator dump is the measure for 48 dp): every enabled clickable view in the tree, on screen or not. */
+    private static JSONObject describeClickable(View v, float density) throws JSONException {
+        JSONObject o = new JSONObject();
+        o.put("class", v.getClass().getName());
+        o.put("id", idName(v));
+        CharSequence d = v.getContentDescription();
+        o.put("desc", d == null ? "" : d.toString());
+        if (v instanceof TextView && ((TextView) v).getText() != null) {
+            String s = ((TextView) v).getText().toString();
+            o.put("text", s.length() > 40 ? s.substring(0, 40) : s);
+        }
+        o.put("w_dp", Math.round(v.getWidth() / density * 10f) / 10f);
+        o.put("h_dp", Math.round(v.getHeight() / density * 10f) / 10f);
+        android.graphics.Rect r = new android.graphics.Rect();
+        o.put("on_screen", v.getGlobalVisibleRect(r) && r.width() > 0 && r.height() > 0);
+        return o;
     }
 
     private static JSONObject describe(TextView tv, float density) throws JSONException {

@@ -4,7 +4,7 @@ name: Gates
 #   controls : feeds every gate something known to be bad and requires the gate to say so. Must be green on every branch.
 #   app      : the gates against the real app. Red means the app breaks a rule (the untouched 3.0 app is expected to be red).
 # Steps use continue-on-error so that every gate runs and is reported; the last step (gate/verdict.py) decides pass or fail,
-# and a required check that did not run counts as FAIL. Reads the repo; no secrets; no signing; nothing is uploaded except evidence.
+# and a required check that did not run counts as FAIL. (No pipes on the verdict line: a pipe would hide its exit code.) Reads the repo; no secrets; no signing; nothing is uploaded except evidence.
 on:
   push:
     branches: ['m[0-9]/**', 's3/**', '!m0/adr01-**']
@@ -56,7 +56,7 @@ jobs:
           disable-animations: true
           script: python3 -I gate/device_run.py control --apk gate/control/app/build/outputs/apk/debug/app-debug.apk
       - name: Verdict (fails the job unless every control was caught)
-        run: python3 -I gate/verdict.py controls | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -I gate/verdict.py controls
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -122,7 +122,7 @@ jobs:
           disable-animations: true
           script: python3 -I gate/device_run.py app --apk app/build/outputs/apk/debug/app-debug.apk --package com.scanwhirl.app.v3test --component com.scanwhirl.app.v3test/org.scanwhirl.app.MainActivity
       - name: Verdict (fails the job unless every required gate is PASS)
-        run: python3 -I gate/verdict.py app | tee -a "$GITHUB_STEP_SUMMARY"
+        run: python3 -I gate/verdict.py app
       - uses: actions/upload-artifact@v4
         if: always()
         with:

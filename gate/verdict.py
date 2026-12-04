@@ -43,6 +43,10 @@ def main():
     os.makedirs(common.OUT, exist_ok=True)
     with open(os.path.join(common.OUT, f"verdict-{mode}.md"), "w", encoding="utf-8") as fh:
         fh.write(text + "\n")
+    summ = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summ:  # written here, not through a shell pipe: a pipe would swallow this script's exit code
+        with open(summ, "a", encoding="utf-8") as fh:
+            fh.write(text + "\n")
     sys.exit(1 if fails else 0)
 
 

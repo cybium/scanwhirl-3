@@ -7,6 +7,7 @@ Run: python -I gate/controls_offline.py
 """
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -73,6 +74,41 @@ def dump_controls(min_dp=dump_check.MIN_DP):
     return problems
 
 
+def workflow_problems(text):
+    """The verdict step must be able to fail its job: no pipe, no '|| true', no continue-on-error, one per job."""
+    problems = []
+    steps = re.split(r"\n      - ", text)
+    verdict_steps = [s for s in steps if re.search(r"run:\s*python3 -I gate/verdict\.py (controls|app)\b", s)]
+    if len(verdict_steps) != 2:
+        problems.append(f"expected 2 verdict steps (controls, app), found {len(verdict_steps)}")
+    for s in verdict_steps:
+        run_line = [l for l in s.splitlines() if "verdict.py" in l][0]
+        if re.search(r"[|;&]", run_line.split("verdict.py", 1)[1]):
+            problems.append(f"verdict line has a pipe or chain that can hide its exit code: {run_line.strip()}")
+        if "continue-on-error" in s:
+            problems.append("a verdict step has continue-on-error")
+    for need in ("gate/controls_offline.py", "gate/forbidden.py --record app-static", "gate/premerge.py range", "gate/apk_check.py perms",
+                 "gate/device_run.py control", "gate/device_run.py app", "tools/probe.init.gradle"):
+        if need not in text:
+            problems.append(f"workflow no longer runs: {need}")
+    return problems
+
+
+def workflow_controls():
+    wf = os.path.join(common.ROOT, ".github", "workflows", "gates.yml")
+    text = open(wf, encoding="utf-8").read()
+    problems = workflow_problems(text)
+    # negative controls for this check itself
+    piped = text.replace("verdict.py app", "verdict.py app | tee -a x")
+    if not workflow_problems(piped):
+        problems.append("a piped verdict line is not caught")
+    coe = text.replace("      - name: Verdict (fails the job unless every required gate is PASS)\n", "      - name: Verdict (fails the job unless every required gate is PASS)\n        continue-on-error: true\n")
+    if coe != text and not workflow_problems(coe):
+        problems.append("continue-on-error on a verdict step is not caught")
+    if not workflow_problems(text.replace("gate/probe_check", "x").replace("tools/probe.init.gradle", "tools/other")):
+        problems.append("removing the probe injection from the workflow is not caught")
+    return problems
+
 def mutation():
     """Each control must be load-bearing: break the gate on purpose and the control must notice."""
     problems = []
@@ -120,6 +156,8 @@ def main():
     results.append(common.record("ctl-premerge", not p, "locked-path changes caught (gate, workflow, docs, tools, .opencode, 3 gradle files), tagged and plain pass" if not p else "; ".join(p)))
     p = apk_check.selftest()
     results.append(common.record("ctl-apk", not p, "INTERNET and probe-presence decisions behave on fixtures" if not p else "; ".join(p)))
+    p = workflow_controls()
+    results.append(common.record("ctl-workflow", not p, "verdict steps cannot hide a failure; every gate script is still wired into the workflow" if not p else "; ".join(p)))
     p = mutation()
     results.append(common.record("ctl-mutation", not p, "every rule, threshold and list was broken on purpose and a control noticed each time" if not p else "; ".join(p)))
     sys.exit(0 if all(results) else 1)
