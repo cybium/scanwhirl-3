@@ -63,7 +63,7 @@ public final class TopBar extends LinearLayout {
      */
     public static TopBar library(Context c, int logoRes, CharSequence brand, IconButton... trailing) {
         TopBar bar = new TopBar(c);
-        bar.setPaddingRelative(Ui.px(c, Tokens.DP_INSET), 0, Ui.px(c, Tokens.DP_SPACE_HALF), 0);
+        bar.setPaddingRelative(Ui.px(c, Tokens.DP_INSET), 0, Ui.px(c, Tokens.DP_INSET), 0);
 
         LinearLayout brandRow = new LinearLayout(c);
         brandRow.setOrientation(LinearLayout.HORIZONTAL);

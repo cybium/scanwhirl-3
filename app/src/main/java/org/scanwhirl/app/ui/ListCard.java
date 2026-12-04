@@ -73,7 +73,7 @@ public final class ListCard extends LinearLayout {
                 FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         bitmapView.setVisibility(GONE);
 
-        placeholder = Ui.icon(c, R.drawable.ic_file, palette.muted);
+        placeholder = Ui.icon(c, R.drawable.ic_file, palette.onPaper);
         placeholder.setVisibility(GONE);
         thumb.addView(placeholder, centredIcon(c));
 

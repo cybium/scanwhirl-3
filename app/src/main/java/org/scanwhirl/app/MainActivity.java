@@ -399,7 +399,7 @@ public class MainActivity extends ComponentActivity {
         add(body, stage, Tokens.DP_SPACE_1);
 
         LinearLayout pager=horizontal();
-        IconButton previous=IconButton.plain(this, R.drawable.ic_back, getString(R.string.previous_page),
+        IconButton previous=IconButton.plain(this, R.drawable.ic_chevron_left, getString(R.string.previous_page),
                 ()->{if(page>0){page--;render();}});
         pager.addView(previous);
         TextView indexView=Ui.text(this, Ui.Role.BODY_STRONG, "");
@@ -659,7 +659,7 @@ public class MainActivity extends ComponentActivity {
         Uri u=uri(file); Intent i=new Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM,u);
         i.setClipData(ClipData.newRawUri(file.getName(),u));i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);startActivity(Intent.createChooser(i,getString(R.string.share_pdf)));
     }
-    private String newName(String prefix){return prefix+" "+new java.text.SimpleDateFormat("yyyy-MM-dd HHmm",Locale.ROOT).format(new Date());}
+    private String newName(String prefix){return prefix+" "+new java.text.SimpleDateFormat("dd-MM-yyyy HHmm",Locale.ROOT).format(new Date());}
     @Override protected void onActivityResult(int code,int rc,Intent data){
         super.onActivityResult(code,rc,data);
         if(code==TAKE_PHOTO){

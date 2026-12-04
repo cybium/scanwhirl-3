@@ -48,7 +48,7 @@ public final class AppDialog {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(Ui.rounded(a, p.card, p.cardBorder, Tokens.DP_HAIRLINE, Tokens.DP_R4));
         int pad = Ui.px(a, Tokens.DP_SPACE_3);
-        card.setPaddingRelative(pad, pad, pad, pad);
+        card.setPaddingRelative(pad, pad, pad, Ui.px(a, Tokens.DP_SPACE_1));
         card.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         TextView titleView = Ui.text(a, Ui.Role.SHEET_TITLE, title);
@@ -131,7 +131,7 @@ public final class AppDialog {
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackground(Ui.rounded(a, p.card, p.cardBorder, Tokens.DP_HAIRLINE, Tokens.DP_R4));
         int pad = Ui.px(a, Tokens.DP_SPACE_3);
-        card.setPaddingRelative(pad, pad, pad, pad);
+        card.setPaddingRelative(pad, pad, pad, Ui.px(a, Tokens.DP_SPACE_1));
         card.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
 
         TextView titleView = Ui.text(a, Ui.Role.SHEET_TITLE, title);
