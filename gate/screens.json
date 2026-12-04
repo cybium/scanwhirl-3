@@ -282,7 +282,7 @@
           {
             "id": "dialog_compare_full",
             "kind": "dialog",
-            "title": "Full-size compare page (sheet)",
+            "title": "Full-size compare page (a sheet that only shows the picture: it closes by tapping outside or Back, so it has no button)",
             "steps": [
               {
                 "tap": "Smaller copy"
@@ -290,7 +290,8 @@
               {
                 "wait": "Smaller copy · Page 1"
               }
-            ]
+            ],
+            "no_buttons_by_design": true
           },
           {
             "id": "result_saved",

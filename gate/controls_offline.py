@@ -89,6 +89,9 @@ def dump_controls(min_dp=dump_check.MIN_DP):
     n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "fx.app", min_dp, probe_clickables=[dict(desc="small", w_dp=200.0, h_dp=60.0, nested=False)])
     if len(bad) != 1:
         problems.append("a short node that is NOT at a scroll edge was cleared by a probe list")
+    # only the sheet that shows nothing but a picture may have no button; every other screen with no clickable node is "not captured"
+    if dump_check.NO_BUTTONS_OK() != {"dialog_compare_full"}:
+        problems.append(f"the no-button exemption covers {sorted(dump_check.NO_BUTTONS_OK())}, expected exactly dialog_compare_full")
     # an empty text field is listed in the dump by its hint: matched through the probe's hint, still judged by the true size
     edge = ('<hierarchy><node class="android.widget.ScrollView" package="fx.app" scrollable="true" clickable="false" bounds="[0,0][1080,2460]">'
             '<node class="android.widget.EditText" package="fx.app" text="e.g. 500" clickable="true" scrollable="false" bounds="[96,2411][984,2460]"/></node></hierarchy>')

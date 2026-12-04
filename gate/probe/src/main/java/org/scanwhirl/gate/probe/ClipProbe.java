@@ -269,6 +269,9 @@ final class ClipProbe {
                 if (a.touch && coversMostOfWindow(a, windowArea) || b.touch && coversMostOfWindow(b, windowArea)) {
                     continue; // a full-window scrim is meant to lie over everything
                 }
+                if (inOverlay(a.view) != inOverlay(b.view)) {
+                    continue; // a floating overlay (a snackbar, tagged "overlay") lies over the page by design; things INSIDE one overlay are still compared with each other
+                }
                 Rect hit = firstOverlap(a, b);
                 if (hit == null || out.length() >= 60) {
                     continue;
@@ -286,6 +289,19 @@ final class ClipProbe {
                 out.put(o);
             }
         }
+    }
+
+    /** A view that is, or sits inside, a floating overlay: the app tags the overlay view with the tag "overlay". */
+    private static boolean inOverlay(View v) {
+        View cur = v;
+        while (cur != null) {
+            if ("overlay".equals(cur.getTag())) {
+                return true;
+            }
+            android.view.ViewParent p = cur.getParent();
+            cur = p instanceof View ? (View) p : null;
+        }
+        return false;
     }
 
     private static boolean coversMostOfWindow(Item it, int windowArea) {

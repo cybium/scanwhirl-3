@@ -74,6 +74,17 @@ def small_targets(xml_text, density, package=None, min_dp=MIN_DP, probe_clickabl
         bad.append(entry)
     return n, bad
 
+def NO_BUTTONS_OK():
+    """Screens the registry says have no button on purpose (a sheet that only shows a picture closes by tapping outside or Back)."""
+    from screens_check import screens as load
+    ok = set()
+    for c in load()["app"]["chains"]:
+        for s in c["screens"]:
+            if s.get("no_buttons_by_design"):
+                ok.add(s["id"])
+    return ok
+
+
 def screens(a):
     """Every probed screen of the app (gate/screens.json) at one font scale. A screen with no dump counts as FAIL."""
     from screens_check import screens as load, probed_ids
@@ -92,7 +103,7 @@ def screens(a):
             bad.append(f"{sid}: no readable dump ({e.__class__.__name__})")
             continue
         total += n
-        if n == 0:
+        if n == 0 and sid not in NO_BUTTONS_OK():
             bad.append(f"{sid}: dump has no clickable node")
         for b in small:
             who = b["id"] or b["desc"] or b["text"]

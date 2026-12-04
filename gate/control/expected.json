@@ -26,7 +26,8 @@
     "must_find": [
       {"kind": "clickable-clickable", "a": "CTL-OV-BTN-A", "b": "CTL-OV-BTN-B"},
       {"kind": "text-text", "a": "CTL-OV-TEXT-A", "b": "CTL-OV-TEXT-B"},
-      {"kind": "clickable-text", "a": "CTL-OV-OVER", "b": "CTL-OV-UNDER"}
+      {"kind": "clickable-text", "a": "CTL-OV-OVER", "b": "CTL-OV-UNDER"},
+      {"kind": "clickable-clickable", "a": "CTL-OV-FBTN-A", "b": "CTL-OV-FBTN-B"}
     ],
     "must_not_mention": ["CTL-OV-GOOD"]
   }
