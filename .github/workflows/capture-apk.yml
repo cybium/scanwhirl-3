@@ -1,11 +1,15 @@
 name: Capture APK
-# LEAD-OWNED. Manual only (never runs by itself). Builds ONE plain debug APK of the branch you pick, for the owner's phone captures.
+# LEAD-OWNED. Never runs on code pushes. Builds ONE plain debug APK of the branch you pick, for the owner's phone captures.
+# Started by hand: GitHub > Actions > "Capture APK" > Run workflow (this list entry exists once the file is on main).
+# Until it is on main, GitHub cannot list it, so the lead starts it by pushing a branch named capture/<anything> (the push trigger below).
 #   - plain: built without the gate probe and without any CI hook (the same debug build a developer would make)
 #   - no INTERNET permission (checked), no signing material (debug key made fresh on this runner), no secrets
 #   - separate package (.v3test), so it installs NEXT TO the real ScanWhirl and never replaces it
 # The run page and BUILD_INFO.txt inside the download name the exact commit it was built from.
 on:
   workflow_dispatch:
+  push:
+    branches: ['capture/**']
 permissions:
   contents: read
 jobs:
