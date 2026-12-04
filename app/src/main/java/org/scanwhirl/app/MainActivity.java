@@ -43,6 +43,7 @@ import java.util.function.BooleanSupplier;
 
 public class MainActivity extends ComponentActivity {
     private static final int PICK_PDF=1,PICK_IMAGES=2,TAKE_PHOTO=3,SAVE=4;
+    private static final float FULL_PAGE_MAX_HEIGHT_SHARE = 0.6f;
     private final ExecutorService io=Executors.newSingleThreadExecutor();
     private enum Screen{LIBRARY,TOOLS,DETAIL,COMPRESS,RESULT}
     private Screen route=Screen.LIBRARY, detailBack=Screen.LIBRARY;
@@ -632,6 +633,7 @@ public class MainActivity extends ComponentActivity {
             ImageView full=new ImageView(this);
             full.setScaleType(ImageView.ScaleType.FIT_CENTER);
             full.setAdjustViewBounds(true);
+            full.setMaxHeight(Math.round(getResources().getDisplayMetrics().heightPixels * FULL_PAGE_MAX_HEIGHT_SHARE));
             full.setImageBitmap(bitmap);
             Dialog dialog=Sheet.show(this, getString(R.string.page_sheet_title, label), full);
             dialog.setOnDismissListener(d->{full.setImageDrawable(null);bitmap.recycle();});
