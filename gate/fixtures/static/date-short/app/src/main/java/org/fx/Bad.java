@@ -1,0 +1,1 @@
+package org.fx; class Bad { Object f(){ return DateFormat.getDateInstance(DateFormat.SHORT); } }

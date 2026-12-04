@@ -1,0 +1,7 @@
+// LEAD-OWNED. Debug-only view-tree probe. The AGP version here must equal the one in app/build.gradle (CI checks this).
+plugins { id 'com.android.library' version '8.11.1' }
+android {
+    namespace 'org.scanwhirl.gate.probe'
+    compileSdk 36
+    defaultConfig { minSdk 24 }
+}

@@ -1,0 +1,1 @@
+{"windows":"all-windows","window_count":1,"font_scale":1.0,"density":2.625,"views_visited":9,"texts":[{"text":"Scan","class":"android.widget.TextView","id":"","size_sp":14.0,"clip_kinds":[]},{"text":"Compress to under 200 K","class":"android.widget.Button","id":"","size_sp":14.0,"clip_kinds":["cut-by-parent:FrameLayout"]}]}

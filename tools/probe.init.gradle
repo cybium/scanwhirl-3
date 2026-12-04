@@ -1,0 +1,14 @@
+// LEAD-OWNED. CI-only. Adds the lead's view probe (gate/probe) to the DEBUG variant of the app under test.
+// The release variant never gets it. Used as:  gradle -I tools/probe.init.gradle :app:assembleDebug
+// The app's own files cannot opt out of this: the injection happens from outside the project.
+gradle.settingsEvaluated { settings ->
+    settings.include(':swprobe')
+    settings.project(':swprobe').projectDir = new File(settings.rootDir, 'gate/probe')
+}
+allprojects { p ->
+    p.afterEvaluate {
+        if (p.plugins.hasPlugin('com.android.application')) {
+            p.dependencies.add('debugImplementation', p.project(':swprobe'))
+        }
+    }
+}

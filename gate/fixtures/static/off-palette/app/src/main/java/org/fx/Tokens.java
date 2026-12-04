@@ -1,0 +1,1 @@
+package org.fx; class Tokens { static final int COLOR_X = 0xFF123456; }

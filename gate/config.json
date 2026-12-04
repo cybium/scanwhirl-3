@@ -1,6 +1,17 @@
 {
   "_comment": "LEAD-OWNED. Source of truth: 05_DESIGN_TOKENS.md. The builder may not edit gate/. A change here needs a reason logged in STATE.md.",
   "default_paths": ["app/src"],
+  "control_expected": "gate/control/expected.json",
+  "device": { "size": "1080x2460", "density": 420, "font_scales": ["1.0", "2.0"], "note": "2.0 is the largest system font scale; the Infinix phone may offer less, so 2.0 is the stricter test" },
+  "min_target_dp": 48,
+  "locked_paths": ["gate/", ".github/", "docs/", "tools/", ".opencode/", "work/", "app/build.gradle", "build.gradle", "settings.gradle", "gradle.properties"],
+  "watch_paths": ["app/src/main/AndroidManifest.xml", "app/src/debug/AndroidManifest.xml", "app/proguard-rules.pro", "app/lint.xml", "gradle/", ".gitignore", "local.properties", "app/*.jks", "app/*.keystore", "app/src/debug/"],
+  "watch_new_file_globs": ["*Tokens*", "*.jks", "*.keystore", "*.pem", "*.p12", "*.pfx"],
+  "lead_tag": "[lead]",
+  "required_checks": {
+    "controls": ["ctl-static", "ctl-dump", "ctl-probe-logic", "ctl-premerge", "ctl-apk", "ctl-workflow", "ctl-mutation", "ctl-probe-main-1.0", "ctl-probe-main-2.0", "ctl-probe-offscreen-1.0", "ctl-probe-scroll-1.0", "ctl-probe-dialog-1.0", "ctl-dump-device-1.0", "ctl-dump-device-2.0", "ctl-probe-wired"],
+    "app": ["app-static", "app-premerge", "app-apk-permissions", "app-apk-probe-release-absent", "app-apk-probe-debug-present", "app-probe-wired", "app-dump-1.0", "app-dump-2.0", "app-probe-1.0", "app-probe-2.0"]
+  },
   "extensions": [".java", ".kt", ".xml"],
   "token_files": [
     "app/src/*Tokens.java",

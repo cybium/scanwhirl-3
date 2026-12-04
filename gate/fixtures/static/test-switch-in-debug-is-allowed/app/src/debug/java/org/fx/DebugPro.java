@@ -1,0 +1,1 @@
+package org.fx; class DebugPro { boolean forcePro = true; }

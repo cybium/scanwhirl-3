@@ -1,0 +1,1 @@
+package org.fx; class Bad { int c = Color.parseColor("#ff0000"); }
