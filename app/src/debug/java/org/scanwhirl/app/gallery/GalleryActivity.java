@@ -8,14 +8,19 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.scanwhirl.app.R;
+import org.scanwhirl.app.ui.AppDialog;
+import org.scanwhirl.app.ui.BottomBar;
 import org.scanwhirl.app.ui.Buttons;
 import org.scanwhirl.app.ui.Chip;
 import org.scanwhirl.app.ui.FlowLayout;
 import org.scanwhirl.app.ui.IconButton;
 import org.scanwhirl.app.ui.ListCard;
 import org.scanwhirl.app.ui.SearchField;
+import org.scanwhirl.app.ui.Sheet;
+import org.scanwhirl.app.ui.Snack;
 import org.scanwhirl.app.ui.TextField;
 import org.scanwhirl.app.ui.Theme;
+import org.scanwhirl.app.ui.TopBar;
 import org.scanwhirl.app.ui.Ui;
 import org.scanwhirl.app.ui.theme.Tokens;
 
@@ -44,6 +49,9 @@ public class GalleryActivity extends Activity {
         chips(section(column, "Chips"));
         fields(section(column, "Fields"));
         cards(section(column, "List cards"));
+        topBars(section(column, "Top bars"));
+        bottomBar(section(column, "Bottom bar"));
+        sheetsAndDialogs(section(column, "Sheets and dialogs"));
 
         Ui.screenRoot(this, scroll);
     }
@@ -159,6 +167,63 @@ public class GalleryActivity extends Activity {
         card.bind(title, meta, null, NOTHING, NOTHING);
         if (selected) card.setCardSelected(true);
         return card;
+    }
+
+    private void topBars(LinearLayout s) {
+        addFull(s, TopBar.library(this, R.drawable.ic_scan, "ScanWhirl",
+                IconButton.softText(this, "A/अ", "Change language", NOTHING),
+                IconButton.soft(this, R.drawable.ic_sun, "Switch theme", NOTHING)));
+        addFull(s, TopBar.screen(this, "Compress PDF", NOTHING,
+                IconButton.plain(this, R.drawable.ic_more, "More actions", NOTHING)));
+        addFull(s, TopBar.screen(this,
+                "Admission form 2026-27 for the entrance test, first attempt", NOTHING));
+    }
+
+    private void bottomBar(LinearLayout s) {
+        BottomBar bar = new BottomBar(this);
+        bar.setItems(
+                new BottomBar.Item[]{
+                        new BottomBar.Item(R.drawable.ic_folder, "Library", NOTHING),
+                        new BottomBar.Item(R.drawable.ic_grid, "Tools", NOTHING)
+                },
+                new BottomBar.Item[]{
+                        new BottomBar.Item(R.drawable.ic_person, "Me", NOTHING)
+                },
+                NOTHING);
+        bar.select(0);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.px(this, Tokens.DP_SPACE_1);
+        lp.bottomMargin = Ui.px(this, Tokens.DP_SPACE_1);
+        s.addView(bar, lp);
+    }
+
+    private void sheetsAndDialogs(LinearLayout s) {
+        addFull(s, Buttons.secondary(this, "Show sheet", 0, () -> Sheet.show(this, "Document actions",
+                sheetRows(
+                        Sheet.row(this, R.drawable.ic_edit, "Rename", false, NOTHING),
+                        Sheet.row(this, R.drawable.ic_share, "Share", false, NOTHING),
+                        Sheet.row(this, R.drawable.ic_trash, "Move to Trash", false, NOTHING)))));
+        addFull(s, Buttons.secondary(this, "Show list sheet", 0, () -> Sheet.show(this, "Sort by",
+                sheetRows(
+                        Sheet.row(this, 0, "Newest", true, NOTHING),
+                        Sheet.row(this, 0, "Oldest", false, NOTHING),
+                        Sheet.row(this, 0, "Name", false, NOTHING)))));
+        addFull(s, Buttons.secondary(this, "Show dialog", 0, () -> AppDialog.show(this,
+                "Discard changes?", "Your edits to this page have not been saved.",
+                "Keep editing", "Discard", true, NOTHING)));
+        addFull(s, Buttons.secondary(this, "Show snackbar", 0,
+                () -> Snack.show(this, "Moved to Trash", "Undo", NOTHING, 0f)));
+    }
+
+    private LinearLayout sheetRows(View... rows) {
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        for (View row : rows) {
+            content.addView(row, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        }
+        return content;
     }
 
     private LinearLayout row() {
