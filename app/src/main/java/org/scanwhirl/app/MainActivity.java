@@ -181,6 +181,11 @@ public class MainActivity extends ComponentActivity {
                 0, LinearLayout.LayoutParams.MATCH_PARENT, weight));
     }
 
+    private void addGrow(LinearLayout parent, View child, int weight){
+        parent.addView(child, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, weight));
+    }
+
     private void addWeightStartingAt(LinearLayout parent, View child, int weight, float startMarginDp){
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.MATCH_PARENT, weight);
@@ -252,7 +257,7 @@ public class MainActivity extends ComponentActivity {
         add(body, intake, Tokens.DP_SPACE_1);
 
         LinearLayout label=horizontal();
-        addWeight(label, Ui.text(this, Ui.Role.SHEET_TITLE, getString(R.string.recent)), 1);
+        addGrow(label, Ui.text(this, Ui.Role.SHEET_TITLE, getString(R.string.recent)), 1);
         TextView count=Ui.text(this, Ui.Role.CAPTION, "");
         label.addView(count, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT));
@@ -399,7 +404,7 @@ public class MainActivity extends ComponentActivity {
         pager.addView(previous);
         TextView indexView=Ui.text(this, Ui.Role.BODY_STRONG, "");
         indexView.setGravity(Gravity.CENTER);
-        addWeight(pager, indexView, 1);
+        addGrow(pager, indexView, 1);
         IconButton next=IconButton.plain(this, R.drawable.ic_chevron_right, getString(R.string.next_page),
                 ()->{if(page+1<pages){page++;render();}});
         pager.addView(next);

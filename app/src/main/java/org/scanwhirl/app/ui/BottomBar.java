@@ -165,6 +165,7 @@ public class BottomBar extends FrameLayout {
             setGravity(Gravity.CENTER);
             setMinimumWidth(Ui.px(c, Tokens.DP_TARGET));
             setMinimumHeight(Ui.px(c, Tokens.DP_NAV));
+            setPaddingRelative(0, Ui.px(c, Tokens.DP_SPACE_HALF), 0, Ui.px(c, Tokens.DP_SPACE_HALF));
             setContentDescription(item.label);
             setBackground(Ui.ripple(c, Ui.rounded(c, 0, 0, 0, Tokens.DP_R_FULL), Tokens.DP_R_FULL));
             setClickable(true);
