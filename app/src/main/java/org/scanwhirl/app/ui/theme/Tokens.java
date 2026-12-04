@@ -31,6 +31,8 @@ public final class Tokens {
     public static final float DP_DISC = 64;        // Scan disc diameter
     public static final float DP_NAV = 64;         // floating bottom bar height
     public static final float DP_DISC_LIFT = 16;   // how far the Scan disc rises above the top edge of the bar
+    public static final float DP_PREVIEW_MIN = 288; // document preview stage: minimum height (it grows)
+    public static final float DP_TILE_H = 144;      // before/after comparison picture
     public static final float DP_HANDLE_W = 32;    // sheet grab handle
     public static final float DP_HANDLE_H = 4;
 
