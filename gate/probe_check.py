@@ -11,7 +11,7 @@ Modes (every listed screen of the app, gate/screens.json, at one font scale; a s
   screens  --kind probe|overlap|c48 --scale S --name N
              probe    clipping + type scale (as "app")
              overlap  two clickables, or text and another view that is not its parent, on the same pixels
-             c48      REPORT ONLY: every clickable view, below the fold included, measured against 48 x 48 dp
+             c48      REQUIRED: every clickable view, below the fold included, measured against 48 x 48 dp
   selftest the decision logic against fixture probe outputs with known answers
 """
 import argparse
@@ -276,11 +276,10 @@ def main():
         ok, totals, ids, bad, rows = screen_results(a.kind, a.scale)
         word = {"probe": "texts", "overlap": "items compared", "c48": "clickable views"}[a.kind]
         if a.kind == "c48":
-            ok_report = ok
-            detail = f"{len(ids)} screens, {totals} {word}, REPORT ONLY: " + ("none under 48 dp" if ok else "; ".join(bad[:4]))
-            common.record(a.name, ok_report, detail)
+            detail = f"{len(ids)} screens, {totals} {word}, none under 48 dp at font scale {a.scale}" if ok else f"{len(bad)} of {len(ids)} screens have a clickable under 48 dp at font scale {a.scale}: " + "; ".join(bad[:4])
+            common.record(a.name, ok, detail)
             write_report(a.name, rows)
-            sys.exit(0)  # report only: never fails the step; it is not in required_checks
+            sys.exit(0 if ok else 1)
         detail = f"{len(ids)} screens, {totals} {word}, 0 problems at font scale {a.scale}" if ok else f"{len(bad)} of {len(ids)} screens have problems at font scale {a.scale}: " + "; ".join(bad[:4])
         common.record(a.name, ok, detail)
         write_report(a.name, rows)

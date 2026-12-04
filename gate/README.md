@@ -41,7 +41,7 @@ Nothing in this folder, in `.github/`, `tools/`, `docs/` or `.opencode/` may be 
 | add a new Activity, or a new dialog, that no gate opens | `app-screens-listed` and `app-screens-apk` FAIL until the lead registers it in `screens.json` (a locked path) |
 | hide a screen from the device run by making it unreachable by taps | `app-screens-opened-*` FAILS for any listed screen that cannot be opened |
 | place two buttons, or text and a button, on the same pixels | `app-overlap-*` FAILS (probe checks every pair, not parent and child) |
-| make a button small but off screen | `app-c48-*` lists it (report only for now; the dump cannot see below the fold) |
+| make a button small but off screen | `app-c48-*` fails it (required; the dump cannot see below the fold, the probe can) |
 | run the checks on a wider screen than the phone | `*-device-match` and the probe `display` record FAIL |
 
 ## Rules for changing anything here

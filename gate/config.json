@@ -13,8 +13,8 @@
     "controls": ["ctl-static", "ctl-dump", "ctl-probe-logic", "ctl-premerge", "ctl-apk", "ctl-workflow", "ctl-mutation", "ctl-probe-main-1.0", "ctl-probe-main-2.0", "ctl-probe-offscreen-1.0", "ctl-probe-scroll-1.0", "ctl-probe-dialog-1.0", "ctl-dump-device-1.0", "ctl-dump-device-2.0", "ctl-probe-wired",
                  "ctl-device-logic", "ctl-device-match", "ctl-overlap-logic", "ctl-c48-logic", "ctl-screens", "ctl-probe-overlap-1.0", "ctl-probe-overlap-2.0"],
     "app": ["app-static", "app-premerge", "app-apk-permissions", "app-apk-probe-release-absent", "app-apk-probe-debug-present", "app-probe-wired", "app-dump-1.0", "app-dump-2.0", "app-probe-1.0", "app-probe-2.0",
-            "app-device-match", "app-screens-listed", "app-screens-apk", "app-screens-opened-1.0", "app-screens-opened-2.0", "app-overlap-1.0", "app-overlap-2.0"],
-    "report_only": ["app-c48-1.0", "app-c48-2.0"]
+            "app-device-match", "app-screens-listed", "app-screens-apk", "app-screens-opened-1.0", "app-screens-opened-2.0", "app-overlap-1.0", "app-overlap-2.0", "app-c48-1.0", "app-c48-2.0"],
+    "report_only": []
   },
   "extensions": [".java", ".kt", ".xml"],
   "token_files": [
