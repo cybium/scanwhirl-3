@@ -74,6 +74,21 @@ def dump_controls(min_dp=dump_check.MIN_DP):
     n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "other.pkg")
     if n != 0:
         problems.append("package filter did not exclude other packages")
+    # a button cut by the edge of a scrolling area looks short in the dump: judged by the probe's true size, never waved through
+    big, small = json.loads(rd("clipped_edge_probe_big.json")), json.loads(rd("clipped_edge_probe_small.json"))
+    cleared = []
+    n, bad = dump_check.small_targets(rd("clipped_edge.xml"), dpi, "fx.app", min_dp, probe_clickables=big, cleared=cleared)
+    if bad or len(cleared) != 1:
+        problems.append(f"a 49.7 dp button cut by a scroll edge was not cleared by the probe's true size: bad={bad} cleared={cleared}")
+    n, bad = dump_check.small_targets(rd("clipped_edge.xml"), dpi, "fx.app", min_dp, probe_clickables=small)
+    if len(bad) != 1:
+        problems.append("a really small (40 dp) button at a scroll edge was waved through")
+    n, bad = dump_check.small_targets(rd("clipped_edge.xml"), dpi, "fx.app", min_dp)
+    if len(bad) != 1:
+        problems.append("a short node at a scroll edge was waved through with no probe list at all")
+    n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "fx.app", min_dp, probe_clickables=[dict(desc="small", w_dp=200.0, h_dp=60.0, nested=False)])
+    if len(bad) != 1:
+        problems.append("a short node that is NOT at a scroll edge was cleared by a probe list")
     return problems
 
 

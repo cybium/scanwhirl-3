@@ -7,6 +7,7 @@ Usage:  python -I gate/dump_check.py --dump work/dumps/x.xml --density 480 --pac
 The density is the real one of the phone (gate/config.json "device"): 48 dp = 144 px at 480 dpi.
 """
 import argparse
+import json
 import os
 import re
 import sys
@@ -19,42 +20,74 @@ MIN_DP = 48
 BOUNDS = re.compile(r"\[(-?\d+),(-?\d+)\]\[(-?\d+),(-?\d+)\]")
 
 
-def small_targets(xml_text, density, package=None, min_dp=MIN_DP):
-    """Return (n_targets, list of small ones). density in dpi (e.g. 420)."""
+def _walk(el, scrolls, out):
+    """Collect every node with the scrollable ancestors' bounds that contain it."""
+    for ch in el:
+        if ch.tag != "node":
+            continue
+        m = BOUNDS.match(ch.get("bounds", ""))
+        box = tuple(map(int, m.groups())) if m else None
+        out.append((ch, box, list(scrolls)))
+        _walk(ch, scrolls + ([box] if (ch.get("scrollable") == "true" and box) else []), out)
+
+
+def small_targets(xml_text, density, package=None, min_dp=MIN_DP, probe_clickables=None, cleared=None):
+    """Return (n_targets, list of small ones). density in dpi (e.g. 480).
+
+    The dump gives only the VISIBLE part of a node. A button that is partly scrolled out of its scroll area shows up short
+    although it is big (measured: 'Next page' 49.7 dp true, 37.7 dp in the dump). So a node that is small only on the side where it touches
+    the edge of a scrolling ancestor is not judged by the dump alone: it passes only if the probe (probe_clickables, the true layout size)
+    lists the same button at the full size; with no probe list, or a small true size, it FAILS as before.
+    """
     root = ET.fromstring(xml_text)
     min_px = min_dp * density / 160.0 - 1.0  # one pixel of rounding slack, nothing more
+    rows = []
+    _walk(root, [], rows)
     n = 0
     bad = []
-    for el in root.iter("node"):
+    for el, box, scrolls in rows:
         if package and el.get("package") != package:
             continue
         cls = el.get("class", "")
         touch = el.get("clickable") == "true" or el.get("long-clickable") == "true" or el.get("checkable") == "true" or cls.endswith("EditText")
-        if not touch:
+        if not touch or not box:
             continue
-        m = BOUNDS.match(el.get("bounds", ""))
-        if not m:
-            continue
-        l, t, r, b = map(int, m.groups())
+        l, t, r, b = box
         w, h = r - l, b - t
         if w <= 0 or h <= 0:
             continue
         n += 1
-        if w < min_px or h < min_px:
-            bad.append(dict(w_dp=round(w * 160.0 / density, 1), h_dp=round(h * 160.0 / density, 1),
-                            id=el.get("resource-id", ""), desc=el.get("content-desc", ""), text=(el.get("text", "") or "")[:30], cls=cls))
+        if w >= min_px and h >= min_px:
+            continue
+        label = el.get("content-desc", "") or el.get("text", "") or ""
+        entry = dict(w_dp=round(w * 160.0 / density, 1), h_dp=round(h * 160.0 / density, 1),
+                     id=el.get("resource-id", ""), desc=el.get("content-desc", ""), text=(el.get("text", "") or "")[:30], cls=cls)
+        cut_v = h < min_px and w >= min_px and any(t == s[1] or b == s[3] for s in scrolls)
+        cut_h = w < min_px and h >= min_px and any(l == s[0] or r == s[2] for s in scrolls)
+        if (cut_v or cut_h) and probe_clickables is not None:
+            true = [c for c in probe_clickables if not c.get("nested") and label and label in ((c.get("desc") or ""), (c.get("text") or ""))]
+            if true and all(c["w_dp"] >= min_dp - 0.34 and c["h_dp"] >= min_dp - 0.34 for c in true):
+                if cleared is not None:
+                    cleared.append(dict(entry, true=f"{true[0]['w_dp']}x{true[0]['h_dp']}"))
+                continue
+            entry["why"] = "cut by a scrolling area and the probe does not confirm the full size"
+        bad.append(entry)
     return n, bad
-
 
 def screens(a):
     """Every probed screen of the app (gate/screens.json) at one font scale. A screen with no dump counts as FAIL."""
     from screens_check import screens as load, probed_ids
     ids = probed_ids(load()["app"])
-    bad, total = [], 0
+    bad, total, cleared = [], 0, []
     for sid in ids:
         p = os.path.join(common.ROOT, "work", "dumps", f"app_{sid}_{a.screens_scale}.xml")
         try:
-            n, small = small_targets(open(p, encoding="utf-8").read(), a.density, a.package)
+            probe_p = os.path.join(common.ROOT, "work", "probe", f"app_{sid}_{a.screens_scale}.json")
+            try:
+                clickables = json.load(open(probe_p, encoding="utf-8")).get("clickables")
+            except Exception:
+                clickables = None
+            n, small = small_targets(open(p, encoding="utf-8").read(), a.density, a.package, probe_clickables=clickables, cleared=cleared)
         except Exception as e:
             bad.append(f"{sid}: no readable dump ({e.__class__.__name__})")
             continue
@@ -65,7 +98,7 @@ def screens(a):
             who = b["id"] or b["desc"] or b["text"]
             bad.append(f"{sid}: {b['w_dp']}x{b['h_dp']} dp {who}")
     ok = not bad
-    common.record(a.name, ok, f"{len(ids)} screens, {total} on-screen touch targets, 0 under {MIN_DP} dp at {a.density} dpi" if ok else f"{len(bad)} problems (on-screen targets only): " + "; ".join(bad[:5]))
+    common.record(a.name, ok, f"{len(ids)} screens, {total} on-screen touch targets, 0 under {MIN_DP} dp at {a.density} dpi" + (f" ({len(cleared)} cut by a scroll edge, full size confirmed by the probe)" if cleared else "") if ok else f"{len(bad)} problems (on-screen targets only): " + "; ".join(bad[:5]))
     return ok
 
 
