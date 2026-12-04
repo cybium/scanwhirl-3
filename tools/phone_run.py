@@ -165,13 +165,16 @@ def main():
     original_stay = sh("settings get global stay_on_while_plugged_in").strip()
     started = datetime.datetime.now().isoformat(timespec="seconds")
     try:
-        r = dr.adb("install", "-r", "-t", a.apk, timeout=240)
+        def install(*flags):
+            q = subprocess.run(["adb", "install", *flags, a.apk], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=300)
+            return q.stdout.decode("utf-8", errors="replace")
+        r = install("-r", "-t")
         if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in r:  # every CI build has its own debug key: remove ONLY the test package (fictional files) and install again
             assert PKG == "com.scanwhirl.app.v3test"
-            dr.adb("uninstall", PKG, timeout=120)
-            r = dr.adb("install", "-t", a.apk, timeout=240)
+            subprocess.run(["adb", "uninstall", PKG], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=120)
+            r = install("-t")
         if "Success" not in r:
-            sys.exit("STOP: install failed: " + r[:300])
+            sys.exit("STOP: install failed: " + r[:400])
         sets = dr.push_seeds(PKG)
         sh("settings put global stay_on_while_plugged_in 7")
         sh("input keyevent 224")  # wake
