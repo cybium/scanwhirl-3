@@ -6,6 +6,7 @@ import android.content.Context;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.GradientDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -52,6 +53,11 @@ public final class Sheet {
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         WindowCompat.setDecorFitsSystemWindows(window, false);
+        window.setStatusBarColor(a.getResources().getColor(android.R.color.transparent, null));
+        window.setNavigationBarColor(a.getResources().getColor(android.R.color.transparent, null));
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.setNavigationBarContrastEnforced(false);
+        }
 
         Palette p = Theme.palette();
         final FrameLayout root = new FrameLayout(a);

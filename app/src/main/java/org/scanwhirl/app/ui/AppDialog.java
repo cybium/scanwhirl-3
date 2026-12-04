@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.app.Dialog;
 import android.graphics.Rect;
 import android.graphics.drawable.ColorDrawable;
+import android.os.Build;
 import android.view.Gravity;
 import android.view.MotionEvent;
 import android.view.View;
@@ -188,6 +189,11 @@ public final class AppDialog {
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
         window.clearFlags(WindowManager.LayoutParams.FLAG_DIM_BEHIND);
         WindowCompat.setDecorFitsSystemWindows(window, false);
+        window.setStatusBarColor(a.getResources().getColor(android.R.color.transparent, null));
+        window.setNavigationBarColor(a.getResources().getColor(android.R.color.transparent, null));
+        if (Build.VERSION.SDK_INT >= 29) {
+            window.setNavigationBarContrastEnforced(false);
+        }
         return dialog;
     }
 }
