@@ -1,0 +1,37 @@
+<resources>
+    <string name="gallery_title">Component gallery</string>
+    <string name="gallery_back">Back</string>
+
+    <string name="gallery_save">Save</string>
+    <string name="gallery_keep_editing">Keep editing</string>
+    <string name="gallery_discard">Discard</string>
+    <string name="gallery_disabled_reason">Below the minimum size for this form</string>
+
+    <string name="gallery_chip_all">All</string>
+    <string name="gallery_chip_study">Study</string>
+    <string name="gallery_chip_receipts">Receipts</string>
+
+    <string name="gallery_card_bill">Electricity bill - November</string>
+    <string name="gallery_card_bill_hi">बिजली का बिल – नवंबर २०२६</string>
+    <string name="gallery_card_admission">Admission form 2026-27 for the entrance examination, scanned copy, front and back, final version</string>
+    <string name="gallery_card_meta">%1$d pages · %2$s KB · %3$s</string>
+
+    <string name="gallery_more">More actions</string>
+    <string name="gallery_more_message">Actions for “%1$s” are not part of this gallery.</string>
+
+    <string name="gallery_open_sheet">Open sheet</string>
+    <string name="gallery_open_dialog">Open dialog</string>
+
+    <string name="gallery_sheet_title">Add to your library</string>
+    <string name="gallery_sheet_scan">Scan</string>
+    <string name="gallery_sheet_import">Import</string>
+    <string name="gallery_sheet_id">ID card</string>
+
+    <string name="gallery_dialog_title">Leave without saving?</string>
+    <string name="gallery_dialog_body">The changes on this form will be lost if you leave now.</string>
+
+    <string name="gallery_nav_library">Library</string>
+    <string name="gallery_nav_tools">Tools</string>
+    <string name="gallery_nav_scan">Scan</string>
+    <string name="gallery_nav_me">Me</string>
+</resources>
