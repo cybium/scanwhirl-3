@@ -14,7 +14,7 @@
       {
         "id": "chain_library",
         "seed": "docs",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "library",
@@ -50,7 +50,7 @@
       {
         "id": "chain_dark",
         "seed": "docs",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "library_dark",
@@ -67,7 +67,7 @@
       {
         "id": "chain_search",
         "seed": "docs",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "library_no_match",
@@ -93,7 +93,7 @@
       {
         "id": "chain_empty",
         "seed": "none",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "library_empty",
@@ -122,7 +122,7 @@
       {
         "id": "chain_detail",
         "seed": "docs",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "detail",
@@ -203,7 +203,7 @@
       {
         "id": "chain_broken",
         "seed": "broken",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "detail_unreadable",
@@ -248,7 +248,7 @@
       {
         "id": "chain_result",
         "seed": "big",
-        "activity": "org.scanwhirl.app.MainActivity",
+        "activity": "org.scanwhirl.app.LauncherCyan",
         "screens": [
           {
             "id": "result",
@@ -595,7 +595,7 @@
         "reason": "the message dialog (one site) is probed in two states above; these six only differ in wording and cannot be provoked on a CI emulator"
       }
     ],
-    "activity_alias_note": "LauncherCyan and LauncherGold are the two launcher entries (activity-alias) of MainActivity; exactly one is enabled; they are not screens of their own."
+    "activity_alias_note": "LauncherCyan and LauncherGold are the two launcher entries (activity-alias) of MainActivity; exactly one is enabled; they are not screens of their own. The device run starts the app through LauncherCyan, the way a person does, because MainActivity itself is not exported."
   },
   "control": {
     "activities": [

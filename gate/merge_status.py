@@ -21,7 +21,8 @@ def merge(dirs, out_dir):
     seen = {}
     for d in dirs:
         label = os.path.basename(os.path.normpath(d))
-        for p in sorted(glob.glob(os.path.join(d, "gate-out", "*.status.json"))):
+        # an artifact made from several folders keeps "gate-out/"; one made from the single folder work/gate-out/ holds the files directly
+        for p in sorted(glob.glob(os.path.join(d, "gate-out", "*.status.json")) + glob.glob(os.path.join(d, "*.status.json"))):
             try:
                 rec = json.load(open(p, encoding="utf-8"))
             except Exception:
@@ -52,6 +53,11 @@ def selftest():
             for k, (s, d) in checks.items():
                 json.dump(dict(name=k, status=s, detail=d), open(os.path.join(g, k + ".status.json"), "w"))
             return os.path.join(tmp, name)
+        flat = os.path.join(tmp, "flat")  # the single-folder artifact layout
+        os.makedirs(flat)
+        json.dump(dict(name="flatcheck", status="PASS", detail="ok"), open(os.path.join(flat, "flatcheck.status.json"), "w"))
+        if merge([flat], os.path.join(tmp, "outflat")).get("flatcheck", ("",))[0] != "PASS":
+            bad.append("the single-folder artifact layout (files directly in the folder) was not read")
         a = job("a", **{"x": ("PASS", "ok"), "same": ("PASS", "ok")})
         b = job("b", **{"y": ("FAIL", "broken"), "same": ("FAIL", "other job failed it")})
         c = job("c", **{"same": ("PASS", "ok")})
