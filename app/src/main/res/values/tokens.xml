@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        XML side of the token set: the intrinsic size of the outline vector
+        icons. A vector drawable cannot read a Kotlin Dp token, so the one
+        dimension it needs lives here and is referenced by @dimen/dp_icon.
+    -->
+    <dimen name="dp_icon">24dp</dimen>
+</resources>

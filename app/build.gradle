@@ -1,4 +1,8 @@
-plugins { id 'com.android.application' version '8.11.1' }
+plugins {
+    id 'com.android.application' version '8.11.1'
+    id 'org.jetbrains.kotlin.android' version '2.4.21'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.4.21'
+}
 android {
     namespace 'org.scanwhirl.app'
     compileSdk 36
@@ -17,13 +21,25 @@ android {
         }
         release { manifestPlaceholders = [scanWhirlLabel: 'ScanWhirl'] }
     }
+    buildFeatures { compose true }
     compileOptions {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
+    }
+}
+kotlin {
+    compilerOptions {
+        jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
 }
 dependencies {
     implementation 'androidx.activity:activity:1.10.1'
     implementation 'androidx.core:core:1.16.0'
     implementation 'androidx.exifinterface:exifinterface:1.4.1'
+    implementation platform('androidx.compose:compose-bom:2026.05.00')
+    implementation 'androidx.compose.ui:ui'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.runtime:runtime'
+    implementation 'androidx.compose.material3:material3'
+    implementation 'androidx.activity:activity-compose:1.13.0'
 }
