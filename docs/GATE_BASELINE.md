@@ -74,3 +74,46 @@ Proof that the controls can fail (not only pass), in the order it happened:
 - `check` with no phone: stops with a clear message; it did not touch any device.
 - `canary`: 7 canary images made; I opened R1 and read its code, clipped label and red squares correctly. Answers go to `work/canary_ANSWERS.json`, which is not published to reviewers.
 - NOT run: anything that talks to a phone (demo status bar, font scale, screencap, versionCode read, mixed-build check).
+
+---
+
+# UPDATE 2026-12-04 (after the owner's review of S3): the baseline on the phone's screen, every screen
+
+Sections 1 to 5 above describe the first baseline (420 dpi, launch screen only, run 47314380454). This update replaces it. It was measured on the 3.0 app (`main` `24c6e36`, app tree unchanged) by the CI run named in section U7.
+
+## U1. The emulator is now the owner's phone
+| | before | now |
+|---|---|---|
+| screen | 1080 x 1920 screenshots, 420 dpi = about 411 dp wide, API 36 | 1080 x 2460, 480 dpi = 360 dp wide, API 34 (Android 14) |
+| proof | none (the gate never looked) | `device_check.py` records `wm size`, `wm density`, the API level and the size of a real screenshot; the job FAILS if any differs from the phone. The probe repeats it from inside the app (`display` record). CI reported: "ran on 1080x2460 at 480 dpi, API 34, screenshot [1080, 2460]; same as the phone". |
+Controls: `ctl-device-logic` (offline: 420 dpi, 1080x1920, API 36, wrong screenshot, empty record are all rejected) and `ctl-device-match`.
+
+## U2. What changed on the same Library screen, 420 dpi to 480 dpi (measured, runs 47314380454 and 47321872514)
+- Clipped texts: 0 before, 0 now, at font 1.0 and 2.0. **The expected extra clipping at 360 dp did not appear on this screen.**
+- What did change is wrapping: the Library's sub-title and the empty-state sentence wrap to one more line at 1.0 (1 to 2 lines), and at 2.0 the sub-title goes from 2 to 3 lines and the "Import PDF" button label from 1 to 2 lines. Nothing was cut because the layout grows.
+- 48 dp on the launch screen: 0 small at both scales before and now.
+
+## U3. Coverage: 17 screens and dialogs instead of 1
+Listed in `gate/screens.json`; every one is opened at font 1.0 and 2.0 by taps (fictional PDFs seeded, one Hindi file name, one very long name):
+library with documents, tools, choose-a-PDF dialog, library dark theme, library with a search that matches nothing, empty library, "add a PDF first" dialog, PDF details, document-actions dialog, delete-confirmation dialog, compress settings, compress with the inline error, unreadable PDF, "could not read this PDF" dialog, compress result, full-size compare dialog, result saved.
+**Reached by tapping only:** all of them (the app has one Activity; every screen is a route inside it, opened by tapping).
+**Not probeable, said openly (5 kinds):** the camera, Android's file pickers, the share sheet, the progress dialogs (on screen for seconds), and six rare error messages (same dialog, different words). The first three are other apps' screens. Check these by eye in the phone session.
+Controls: an Activity that is not listed (`ControlUnlistedActivity`) must be reported; an unlisted activity-alias and an uncounted dialog must be reported (`ctl-screens`).
+
+## U4. What the gates found on those 17 screens at the phone's size (3.0 app)
+- **Static scan:** 100 violations (unchanged).
+- **Type scale at font 1.0:** text sizes in use: 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 22, 23, 28, 30 sp. Off the scale (11/12/14/15/18/20/24): 13, 16, 17, 19, 22, 23, 28, 30.
+- **Clipping at font 2.0 and 1.0:** 0 findings in 17 screens (253 texts at 2.0).
+- **Overlap:** 0 overlapping pairs in 17 screens (373 items compared at 1.0, 358 at 2.0).
+- **48 dp, true size of every clickable (report only):** at font 1.0 two real small targets, both the Target-size field of Compress (324 x 46.3 dp; also seen in the dump); at 2.0 none. 120 clickables measured per scale, 2 below the fold at 2.0.
+- **48 dp, dump:** one false alarm found and fixed: "Next page" showed 37.7 dp in the dump at font 2.0 but is 49.7 dp; the scroll area cut it at its edge (dump bound ends at 2159, the scroll area ends at 2159). The dump check now asks the probe for the true size of a button cut at a scroll edge (see STATE.md B6).
+
+## U5. The "Scan" label, corrected
+My S3 report said the spike's Scan label (91 x 24 dp) was nested inside a 51 dp item. **That was wrong.** I read the spike's source (`BottomNav.java` in `trace/spike-a`): the Scan slot is its own clickable FrameLayout with no minimum height, so it is 24 dp tall (the icon), sitting beside three 51.4 dp items. The earlier probe list shows the same: three LinearLayouts of 51.4 dp and one FrameLayout of 24 dp. It is a **real 48 dp failure**, not a false alarm, and the dump missed it only because it was below the fold. This is the reason I recommend promoting the all-clickables check to a required gate.
+Proposed rule (for your decision): the 48 dp rule applies to the outermost clickable view of each chain, measured by its true layout size (the probe), on screen or not. A clickable inside another clickable is reported separately as a second TalkBack stop and should be made non-clickable. Today the all-clickables check is report-only and reports nested ones.
+
+## U6. Overlap checks and their controls
+The probe compares every text and every clickable of each window with every other, except a view and its own parent or child and a window-sized scrim; 4 px or more in both directions counts. Controls: a control screen with two buttons on the same pixels, two labels on each other and a button over a label (all must be reported), and neighbours that only touch, stacked labels and a card with a button inside it (none may be reported). `ctl-probe-overlap-1.0/2.0`: "3 planted overlaps caught, good neighbours left alone (19 items compared)".
+
+## U7. Run numbers
+See STATE.md B4 for the final run. Earlier runs in this update: 47320529258 (workflow rejected by GitHub: a colon in a step name; never started), 47320676296 (emulator hung on `am start -W` at the 6th chain), 47321872514 (all 17 screens at both scales, all checks reported), 47324221383 and 47326386615 (the same chain stalled on its splash screen at font 1.0 for 75 s on the Google-services emulator image: not an app finding; fixed by a lighter image and a retry).

@@ -172,10 +172,14 @@ def do_step(step):
         return
     if "wait" in step:
         end = time.time() + step.get("timeout", 60)
+        polls = 0
         while time.time() < end:
             if find(step["wait"], ui_nodes()):
                 time.sleep(1)
                 return
+            polls += 1
+            if polls % 2 == 0:  # what we wait for may be below the fold (large font)
+                sh(f"input swipe {W // 2} {H * 3 // 5} {W // 2} {H // 4} 400")
             time.sleep(2)
         raise StepError(f"'{step['wait']}' never appeared")
     if "sleep" in step:

@@ -23,7 +23,7 @@
       {
         "id": "chain_search", "seed": "docs", "activity": "org.scanwhirl.app.MainActivity",
         "screens": [
-          {"id": "library_no_match", "kind": "screen", "title": "Library, search with no match", "steps": [{"tap": "Search documents"}, {"type": "zzzz"}, {"wait": "No matching documents"}]}
+          {"id": "library_no_match", "kind": "screen", "title": "Library, search with no match", "steps": [{"tap": "Search documents"}, {"type": "zzzz"}, {"back": true}, {"wait": "No matching documents"}]}
         ]
       },
       {
