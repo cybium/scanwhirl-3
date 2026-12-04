@@ -600,7 +600,8 @@
       "org.scanwhirl.gatecontrol.ControlOffscreenActivity",
       "org.scanwhirl.gatecontrol.ControlScrollActivity",
       "org.scanwhirl.gatecontrol.ControlDialogActivity",
-      "org.scanwhirl.gatecontrol.ControlOverlapActivity"
+      "org.scanwhirl.gatecontrol.ControlOverlapActivity",
+      "org.scanwhirl.gatecontrol.ControlSwapActivity"
     ],
     "dialog_sites_total": 1,
     "expected_unlisted": [

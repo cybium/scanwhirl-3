@@ -226,6 +226,9 @@ def main():
     results.append(common.record("ctl-c48-logic", not p, "all-clickables 48 dp logic finds the small and below-the-fold targets and lists nested ones" if not p else "; ".join(p)))
     p = screens_check.selftest()
     results.append(common.record("ctl-screens", not p, "unlisted Activity, unlisted alias and uncounted dialog caught; the control app's deliberately unlisted Activity is reported; clean case silent" if not p else "; ".join(p)))
+    import swap_check
+    p = swap_check.selftest()
+    results.append(common.record("ctl-swap-logic", not p, "pixel counting and the verdict catch a leftover old colour, a missing loud look, a wrong-size or missing screenshot" if not p else "; ".join(p)))
     p = premerge.selftest()
     results.append(common.record("ctl-premerge", not p, "locked-path changes caught (gate, workflow, docs, tools, .opencode, 3 gradle files), tagged and plain pass" if not p else "; ".join(p)))
     p = apk_check.selftest()

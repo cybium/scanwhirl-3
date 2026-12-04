@@ -6,6 +6,7 @@
         <activity android:name=".ControlScrollActivity" android:exported="true" />
         <activity android:name=".ControlDialogActivity" android:exported="true" />
         <activity android:name=".ControlOverlapActivity" android:exported="true" />
+        <activity android:name=".ControlSwapActivity" android:exported="true" />
         <!-- deliberately not listed in gate/screens.json: the screen-list control must catch it -->
         <activity android:name=".ControlUnlistedActivity" android:exported="true" />
     </application>
