@@ -166,8 +166,12 @@ def main():
     started = datetime.datetime.now().isoformat(timespec="seconds")
     try:
         r = dr.adb("install", "-r", "-t", a.apk, timeout=240)
+        if "INSTALL_FAILED_UPDATE_INCOMPATIBLE" in r:  # every CI build has its own debug key: remove ONLY the test package (fictional files) and install again
+            assert PKG == "com.scanwhirl.app.v3test"
+            dr.adb("uninstall", PKG, timeout=120)
+            r = dr.adb("install", "-t", a.apk, timeout=240)
         if "Success" not in r:
-            sys.exit("STOP: install failed: " + r[:200])
+            sys.exit("STOP: install failed: " + r[:300])
         sets = dr.push_seeds(PKG)
         sh("settings put global stay_on_while_plugged_in 7")
         sh("input keyevent 224")  # wake
