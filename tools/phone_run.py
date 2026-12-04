@@ -139,6 +139,7 @@ def main():
     ap.add_argument("--owner-ok", action="store_true", help="the owner said yes in this very message")
     ap.add_argument("--modes", default="dark,light")
     ap.add_argument("--scales", default="1.0,2.0")
+    ap.add_argument("--chains", default="", help="only these chains, comma separated (a quick test of one screen)")
     ap.add_argument("--dry", action="store_true", help="only check the phone and list what would be done")
     a = ap.parse_args()
     if not a.owner_ok:
@@ -146,6 +147,9 @@ def main():
     modes, scales = a.modes.split(","), a.scales.split(",")
     from screens_check import screens
     chains = [c for c in screens()["app"]["chains"] if "gallery" not in c["id"] and c["id"] != "chain_dark"]
+    if a.chains:
+        want = set(a.chains.split(","))
+        chains = [c for c in chains if c["id"] in want]
     info = check_phone()
     plan = f"{len(chains)} chains x {len(modes)} looks x {len(scales)} font sizes"
     print("phone OK:", info)
