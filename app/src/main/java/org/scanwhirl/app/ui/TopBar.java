@@ -81,12 +81,14 @@ public final class TopBar extends LinearLayout {
 
         if (trailing != null) {
             int count = Math.min(trailing.length, MAX_TRAILING);
+            boolean firstTrailing = true;
             for (int i = 0; i < count; i++) {
                 if (trailing[i] == null) continue;
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                lp.setMarginStart(Ui.px(c, Tokens.DP_SPACE_HALF));
+                lp.setMarginStart(Ui.px(c, firstTrailing ? Tokens.DP_SPACE_1 : Tokens.DP_SPACE_HALF));
                 bar.addView(trailing[i], lp);
+                firstTrailing = false;
             }
         }
         return bar;

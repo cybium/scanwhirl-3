@@ -32,6 +32,11 @@ public final class Snack {
 
     public static void show(Activity a, CharSequence message, CharSequence actionLabelOrNull,
                             Runnable onAction, float bottomOffsetDp) {
+        show(a, message, actionLabelOrNull, onAction, bottomOffsetDp, SNACK_MILLIS);
+    }
+
+    public static void show(Activity a, CharSequence message, CharSequence actionLabelOrNull,
+                            Runnable onAction, float bottomOffsetDp, int durationMillis) {
         ViewGroup decor = (ViewGroup) a.getWindow().getDecorView();
         if (current != null) {
             remove(current);
@@ -92,7 +97,7 @@ public final class Snack {
 
         card.postDelayed(() -> {
             if (current == card) remove(card);
-        }, SNACK_MILLIS);
+        }, durationMillis);
     }
 
     private static int navigationBarBottom(View decor) {

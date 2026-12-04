@@ -28,6 +28,7 @@ import org.scanwhirl.app.ui.theme.Tokens;
 public class GalleryActivity extends Activity {
 
     private static final Runnable NOTHING = () -> {};
+    private static final int GALLERY_SNACK_MILLIS = 60000;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -213,7 +214,7 @@ public class GalleryActivity extends Activity {
                 "Discard changes?", "Your edits to this page have not been saved.",
                 "Keep editing", "Discard", true, NOTHING)));
         addFull(s, Buttons.secondary(this, "Show snackbar", 0,
-                () -> Snack.show(this, "Moved to Trash", "Undo", NOTHING, 0f)));
+                () -> Snack.show(this, "Moved to Trash", "Undo", NOTHING, 0f, GALLERY_SNACK_MILLIS)));
     }
 
     private LinearLayout sheetRows(View... rows) {

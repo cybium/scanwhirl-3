@@ -66,7 +66,7 @@ public class BottomBar extends FrameLayout {
         leftGroup.setOrientation(LinearLayout.HORIZONTAL);
         leftGroup.setGravity(Gravity.CENTER_VERTICAL);
         pill.addView(leftGroup, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         View spacer = new View(c);
         pill.addView(spacer, new LinearLayout.LayoutParams(
@@ -77,7 +77,7 @@ public class BottomBar extends FrameLayout {
         rightGroup.setOrientation(LinearLayout.HORIZONTAL);
         rightGroup.setGravity(Gravity.CENTER_VERTICAL);
         pill.addView(rightGroup, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
 
         View ring = new View(c);
         GradientDrawable ringShape = new GradientDrawable();
@@ -143,7 +143,7 @@ public class BottomBar extends FrameLayout {
             if (item == null) continue;
             NavItem view = new NavItem(getContext(), item);
             group.addView(view, new LinearLayout.LayoutParams(
-                    0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
             items.add(view);
         }
     }
