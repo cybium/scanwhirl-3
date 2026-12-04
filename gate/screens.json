@@ -6,8 +6,8 @@
       "org.scanwhirl.app.MainActivity",
       "org.scanwhirl.app.gallery.GalleryActivity"
     ],
-    "dialog_sites_total": 6,
-    "dialog_sites_note": "3.0 source: 5 x AlertDialog.Builder (choose a PDF, document actions, delete confirm, full-size compare page, message) + 1 x ProgressDialog. The generic message dialog is reached here as 'add a PDF first' and 'could not read this PDF'.",
+    "dialog_sites_total": 8,
+    "dialog_sites_note": "3.0 source: 5 x AlertDialog.Builder (choose a PDF, document actions, delete confirm, full-size compare page, message) + 1 x ProgressDialog. The generic message dialog is reached here as 'add a PDF first' and 'could not read this PDF'. M1 adds 2 more sites: ui/Sheet.java and ui/AppDialog.java (one new Dialog each), shown in the debug gallery as gallery_sheet*, gallery_dialog*, gallery_snack*.",
     "chains": [
       {
         "id": "chain_library",
@@ -410,6 +410,151 @@
             "steps": [
               {
                 "scroll": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chain_gallery_overlays_first",
+        "seed": "none",
+        "activity": "org.scanwhirl.app.gallery.GalleryActivity",
+        "screens": [
+          {
+            "id": "gallery_sheet",
+            "kind": "dialog",
+            "title": "Document actions sheet, first theme (Light: the emulator is in day mode)",
+            "steps": [
+              {
+                "scroll": 8
+              },
+              {
+                "tap": "Show sheet"
+              },
+              {
+                "wait": "Document actions"
+              }
+            ]
+          },
+          {
+            "id": "gallery_sheet_list",
+            "kind": "dialog",
+            "title": "Sort by sheet, first theme (Light: the emulator is in day mode)",
+            "steps": [
+              {
+                "back": true
+              },
+              {
+                "tap": "Show list sheet"
+              },
+              {
+                "wait": "Sort by"
+              }
+            ]
+          },
+          {
+            "id": "gallery_dialog",
+            "kind": "dialog",
+            "title": "Discard confirmation dialog, first theme (Light: the emulator is in day mode)",
+            "steps": [
+              {
+                "back": true
+              },
+              {
+                "tap": "Show dialog"
+              },
+              {
+                "wait": "Discard changes?"
+              }
+            ]
+          },
+          {
+            "id": "gallery_snack",
+            "kind": "screen",
+            "title": "Snackbar with Undo, first theme (Light: the emulator is in day mode)",
+            "steps": [
+              {
+                "back": true
+              },
+              {
+                "tap": "Show snackbar"
+              },
+              {
+                "wait": "Moved to Trash"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chain_gallery_overlays_other",
+        "seed": "none",
+        "activity": "org.scanwhirl.app.gallery.GalleryActivity",
+        "screens": [
+          {
+            "id": "gallery_sheet_other",
+            "kind": "dialog",
+            "title": "Document actions sheet, other theme (Dark)",
+            "steps": [
+              {
+                "tap": "Switch to"
+              },
+              {
+                "scroll": 8
+              },
+              {
+                "tap": "Show sheet"
+              },
+              {
+                "wait": "Document actions"
+              }
+            ]
+          },
+          {
+            "id": "gallery_sheet_list_other",
+            "kind": "dialog",
+            "title": "Sort by sheet, other theme (Dark)",
+            "steps": [
+              {
+                "back": true
+              },
+              {
+                "tap": "Show list sheet"
+              },
+              {
+                "wait": "Sort by"
+              }
+            ]
+          },
+          {
+            "id": "gallery_dialog_other",
+            "kind": "dialog",
+            "title": "Discard confirmation dialog, other theme (Dark)",
+            "steps": [
+              {
+                "back": true
+              },
+              {
+                "tap": "Show dialog"
+              },
+              {
+                "wait": "Discard changes?"
+              }
+            ]
+          },
+          {
+            "id": "gallery_snack_other",
+            "kind": "screen",
+            "title": "Snackbar with Undo, other theme (Dark)",
+            "steps": [
+              {
+                "back": true
+              },
+              {
+                "tap": "Show snackbar"
+              },
+              {
+                "wait": "Moved to Trash"
               }
             ]
           }
