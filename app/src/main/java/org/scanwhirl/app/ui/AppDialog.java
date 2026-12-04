@@ -203,6 +203,9 @@ public final class AppDialog {
         if (Build.VERSION.SDK_INT >= 29) {
             window.setNavigationBarContrastEnforced(false);
         }
+        View decor = window.getDecorView();
+        WindowCompat.getInsetsController(window, decor).setAppearanceLightNavigationBars(!Theme.isDark());
+        WindowCompat.getInsetsController(window, decor).setAppearanceLightStatusBars(!Theme.isDark());
         return dialog;
     }
 }

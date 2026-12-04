@@ -107,6 +107,8 @@ public final class ProgressOverlay {
         });
 
         dialog.setContentView(root);
+        WindowCompat.getInsetsController(window, root).setAppearanceLightNavigationBars(!Theme.isDark());
+        WindowCompat.getInsetsController(window, root).setAppearanceLightStatusBars(!Theme.isDark());
     }
 
     public static ProgressOverlay show(Activity a, CharSequence message,

@@ -141,6 +141,8 @@ public final class Sheet {
         });
 
         dialog.setContentView(root);
+        WindowCompat.getInsetsController(window, root).setAppearanceLightNavigationBars(!Theme.isDark());
+        WindowCompat.getInsetsController(window, root).setAppearanceLightStatusBars(!Theme.isDark());
         current = dialog;
         dialog.setOnDismissListener(di -> {
             if (current == di) current = null;
