@@ -1,0 +1,19 @@
+{
+  "_comment": "LEAD-OWNED. Source of truth: 05_DESIGN_TOKENS.md. The builder may not edit gate/. A change here needs a reason logged in STATE.md.",
+  "default_paths": ["app/src"],
+  "extensions": [".java", ".kt", ".xml"],
+  "token_files": [
+    "app/src/*Tokens.java",
+    "app/src/*Tokens.kt",
+    "app/src/*/res/values/tokens*.xml"
+  ],
+  "allowed_sp": [11, 12, 14, 15, 18, 20, 24],
+  "allowed_dp": [0, 1, 1.75, 2, 4, 8, 12, 16, 24, 32, 48, 56, 64, 72, 96],
+  "palette_rgb": [
+    "E6F3F6", "F5FBFC", "DAEDF0", "E0F1F3", "F3FAFB", "E1F3F4", "112F3B", "385966", "006170", "CDE7EB", "FFFFFF", "648C94", "739CA4", "25332F", "A22B24", "F5FAF8",
+    "0B171E", "13242D", "1B303A", "142B35", "122831", "103B48", "F1F8F8", "A9C0C5", "60E2EE", "102E38", "092A31", "476B76", "5B7C86", "0B1720", "FFB4AB", "EBF4F5",
+    "F6EDDF", "FFF9EC", "EFE1C1", "F7E9CB", "FFF6E4", "F8ECCF", "30251A", "5E4C35", "77521B", "ECD9AE", "36240E", "F5DDA3", "DABA72", "B09562", "957D53", "FFFBF0",
+    "10100F", "1A1916", "27231B", "29241B", "252016", "393021", "FAF4E6", "C9BAA2", "EFCD86", "3D3020", "2A1B08", "FCE9B1", "CF9A55", "8C734D", "F8EDD6",
+    "000000"
+  ]
+}
