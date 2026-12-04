@@ -4,7 +4,9 @@
     "package": "com.scanwhirl.app.v3test",
     "activities": [
       "org.scanwhirl.app.MainActivity",
-      "org.scanwhirl.app.gallery.GalleryActivity"
+      "org.scanwhirl.app.gallery.GalleryActivity",
+      "org.scanwhirl.app.LauncherCyan",
+      "org.scanwhirl.app.LauncherGold"
     ],
     "dialog_sites_total": 3,
     "dialog_sites_note": "M1 source: 3 dialog sites, one each in ui/Sheet.java (every bottom sheet: Choose a PDF, Document actions, full-size compare page, and the gallery's), ui/AppDialog.java (Discard/Delete confirmation and the one-button message, both on the same line) and ui/ProgressOverlay.java (the progress card, replaces the old ProgressDialog). The 3.0 AlertDialog sites are gone.",
@@ -592,7 +594,8 @@
         "how": "file too large, could not finish, could not delete, camera not available, no photo saved, file picker not available",
         "reason": "the message dialog (one site) is probed in two states above; these six only differ in wording and cannot be provoked on a CI emulator"
       }
-    ]
+    ],
+    "activity_alias_note": "LauncherCyan and LauncherGold are the two launcher entries (activity-alias) of MainActivity; exactly one is enabled; they are not screens of their own."
   },
   "control": {
     "activities": [

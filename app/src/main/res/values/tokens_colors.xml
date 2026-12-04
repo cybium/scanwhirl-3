@@ -3,4 +3,6 @@
     <color name="window_bg">#FFF2F8F8</color>
     <color name="ic_launcher_bg">#FF0D2226</color>
     <color name="ic_launcher_fg">#FF00D7E6</color>
+    <color name="ic_launcher_gold_bg">#FF10100F</color>
+    <color name="ic_launcher_gold_fg">#FFEFCD86</color>
 </resources>
