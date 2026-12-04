@@ -163,6 +163,8 @@ final class ClipProbe {
         if (v instanceof TextView && ((TextView) v).getText() != null) {
             String s = ((TextView) v).getText().toString();
             o.put("text", s.length() > 40 ? s.substring(0, 40) : s);
+            CharSequence hint = ((TextView) v).getHint();  // the uiautomator dump shows the hint as the text of an empty field
+            if (hint != null) o.put("hint", hint.toString().length() > 40 ? hint.toString().substring(0, 40) : hint.toString());
         }
         o.put("w_dp", Math.round(v.getWidth() / density * 10f) / 10f);
         o.put("h_dp", Math.round(v.getHeight() / density * 10f) / 10f);

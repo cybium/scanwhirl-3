@@ -89,6 +89,20 @@ def dump_controls(min_dp=dump_check.MIN_DP):
     n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "fx.app", min_dp, probe_clickables=[dict(desc="small", w_dp=200.0, h_dp=60.0, nested=False)])
     if len(bad) != 1:
         problems.append("a short node that is NOT at a scroll edge was cleared by a probe list")
+    # an empty text field is listed in the dump by its hint: matched through the probe's hint, still judged by the true size
+    edge = ('<hierarchy><node class="android.widget.ScrollView" package="fx.app" scrollable="true" clickable="false" bounds="[0,0][1080,2460]">'
+            '<node class="android.widget.EditText" package="fx.app" text="e.g. 500" clickable="true" scrollable="false" bounds="[96,2411][984,2460]"/></node></hierarchy>')
+    field = lambda h, hint="e.g. 500": [dict(desc="", text="", hint=hint, w_dp=296.0, h_dp=h, nested=False)]
+    cleared = []
+    n, bad = dump_check.small_targets(edge, dpi, "fx.app", min_dp, probe_clickables=field(48.0), cleared=cleared)
+    if bad or len(cleared) != 1:
+        problems.append(f"an empty 48 dp text field cut by the screen edge was not cleared through its hint: bad={bad} cleared={cleared}")
+    n, bad = dump_check.small_targets(edge, dpi, "fx.app", min_dp, probe_clickables=field(40.0))
+    if len(bad) != 1:
+        problems.append("a really small (40 dp) text field at an edge was waved through by its hint")
+    n, bad = dump_check.small_targets(edge, dpi, "fx.app", min_dp, probe_clickables=field(48.0, hint="other"))
+    if len(bad) != 1:
+        problems.append("a text field was cleared by a probe entry with a different hint")
     return problems
 
 

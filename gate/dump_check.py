@@ -65,7 +65,7 @@ def small_targets(xml_text, density, package=None, min_dp=MIN_DP, probe_clickabl
         cut_v = h < min_px and w >= min_px and any(t == s[1] or b == s[3] for s in scrolls)
         cut_h = w < min_px and h >= min_px and any(l == s[0] or r == s[2] for s in scrolls)
         if (cut_v or cut_h) and probe_clickables is not None:
-            true = [c for c in probe_clickables if not c.get("nested") and label and label in ((c.get("desc") or ""), (c.get("text") or ""))]
+            true = [c for c in probe_clickables if not c.get("nested") and label and label in ((c.get("desc") or ""), (c.get("text") or ""), (c.get("hint") or ""))]
             if true and all(c["w_dp"] >= min_dp - 0.34 and c["h_dp"] >= min_dp - 0.34 for c in true):
                 if cleared is not None:
                     cleared.append(dict(entry, true=f"{true[0]['w_dp']}x{true[0]['h_dp']}"))
