@@ -51,6 +51,7 @@ public final class Snack {
         card.setPaddingRelative(Ui.px(a, Tokens.DP_SPACE_1_5), 0, Ui.px(a, Tokens.DP_SPACE_1_5), 0);
         card.setBackground(Ui.rounded(a, p.inverse, 0, 0, Tokens.DP_R2));
         card.setAccessibilityLiveRegion(View.ACCESSIBILITY_LIVE_REGION_POLITE);
+        card.setTag("overlay");
 
         TextView messageView = Ui.text(a, Ui.Role.BODY, message);
         messageView.setTextColor(p.onInverse);
