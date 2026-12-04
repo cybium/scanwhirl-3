@@ -22,7 +22,7 @@ public final class LoudTokens {
         b.primary = 0xFFFF8A00; b.onPrimary = 0xFF000000; b.discTop = 0xFF00FFE0; b.discBottom = 0xFF0077FF;
         b.error = 0xFF8A0000;
         b.scrim = 0x99FF00FF;
-        b.paper = 0xFFFFD0F0;
+        b.paper = 0xFFFFD0F0; b.onPaper = 0xFF2B2B7A;
         b.inverse = 0xFF2D2DFF; b.onInverse = 0xFFFFFF66;
         b.divider = 0xFF8A00FF;
         return b.build();

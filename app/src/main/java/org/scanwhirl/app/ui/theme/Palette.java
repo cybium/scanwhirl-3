@@ -30,6 +30,8 @@ public final class Palette {
     public final int scrim;
     /** Page stage in the document viewer (the paper colour around a page image). */
     public final int paper;
+    /** Glyphs drawn ON the paper colour (the placeholder page icon on a thumbnail): must be dark on a light paper. */
+    public final int onPaper;
     /** Snackbar: fill and text. */
     public final int inverse, onInverse;
     /** Hairline dividers inside a card or sheet. */
@@ -40,7 +42,7 @@ public final class Palette {
         field = b.field; fieldBorder = b.fieldBorder; chip = b.chip; chipBorder = b.chipBorder; chipOn = b.chipOn; chipOnBorder = b.chipOnBorder;
         navFill = b.navFill; navBorder = b.navBorder; selected = b.selected; ink = b.ink; muted = b.muted; accent = b.accent;
         primary = b.primary; onPrimary = b.onPrimary; discTop = b.discTop; discBottom = b.discBottom; error = b.error; scrim = b.scrim;
-        paper = b.paper; inverse = b.inverse; onInverse = b.onInverse; divider = b.divider;
+        paper = b.paper; onPaper = b.onPaper; inverse = b.inverse; onInverse = b.onInverse; divider = b.divider;
     }
 
     /** Filled in by the token files. */
@@ -48,7 +50,7 @@ public final class Palette {
         public String id;
         public boolean dark;
         public int bgTop, bgBottom, card, cardBorder, field, fieldBorder, chip, chipBorder, chipOn, chipOnBorder, navFill, navBorder, selected;
-        public int ink, muted, accent, primary, onPrimary, discTop, discBottom, error, scrim, paper, inverse, onInverse, divider;
+        public int ink, muted, accent, primary, onPrimary, discTop, discBottom, error, scrim, paper, onPaper, inverse, onInverse, divider;
 
         public Palette build() {
             return new Palette(this);

@@ -22,7 +22,7 @@ public final class CyanLightTokens {
         b.primary = 0xFF00D7E6; b.onPrimary = 0xFF081517; b.discTop = 0xFF2EECF8; b.discBottom = 0xFF01CCDA;
         b.error = 0xFFA22B24;
         b.scrim = 0x7225332F;
-        b.paper = 0xFFF5FAF8;
+        b.paper = 0xFFF5FAF8; b.onPaper = 0xFF455F65;
         b.inverse = 0xFF13292D; b.onInverse = 0xFFF2F8F8;
         b.divider = 0xFFCFDDDF;
         return b.build();
