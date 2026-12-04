@@ -1,0 +1,1 @@
+package org.fx; class Bad { void f(){ tv.setEllipsize(TextUtils.TruncateAt.END); } }

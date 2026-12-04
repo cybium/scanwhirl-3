@@ -1,0 +1,1 @@
+package org.fx; class Bad { String f(String n){ return n + " (" + 2 + ")"; } }

@@ -1,0 +1,31 @@
+{
+  "_comment": "LEAD-OWNED. What the gates MUST report for the negative-control app. 'kinds': exactly these. 'kinds_include': at least these. If a bad label is not caught, the gate is broken.",
+  "main": [
+    {"prefix": "CTL-OK", "kinds": []},
+    {"prefix": "CTL-FIXED", "kinds_include": ["taller-than-box"]},
+    {"prefix": "CTL-ELLIPSIS", "kinds_include": ["ellipsized"]},
+    {"prefix": "CTL-PARENT-CUT", "kinds_any_prefix": ["cut-by-parent"]},
+    {"prefix": "CTL-SCALE13", "typescale_violation": true}
+  ],
+  "offscreen": [
+    {"prefix": "CTL-OFFSCREEN-TOP", "kinds": []},
+    {"prefix": "CTL-OFFSCREEN-BOTTOM", "kinds_any_prefix": ["collapsed", "cut-by-parent", "off-window"]},
+    {"prefix": "CTL-OFFSCREEN-FAR", "kinds_any_prefix": ["cut-by-parent", "off-window"]}
+  ],
+  "scroll": [
+    {"prefix": "CTL-SCROLL-TOP", "kinds": []},
+    {"prefix": "CTL-SCROLL-BOTTOM", "kinds": []}
+  ],
+  "dialog": [
+    {"prefix": "CTL-DIALOG-OK", "kinds": []},
+    {"prefix": "CTL-DIALOG-FIXED", "kinds_include": ["taller-than-box"]}
+  ],
+  "overlap": {
+    "must_find": [
+      {"kind": "clickable-clickable", "a": "CTL-OV-BTN-A", "b": "CTL-OV-BTN-B"},
+      {"kind": "text-text", "a": "CTL-OV-TEXT-A", "b": "CTL-OV-TEXT-B"},
+      {"kind": "clickable-text", "a": "CTL-OV-OVER", "b": "CTL-OV-UNDER"}
+    ],
+    "must_not_mention": ["CTL-OV-GOOD"]
+  }
+}

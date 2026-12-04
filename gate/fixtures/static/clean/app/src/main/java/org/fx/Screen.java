@@ -1,0 +1,1 @@
+package org.fx; class Screen { void f(){ tv.setTextSize(Tokens.SP_BODY); new SimpleDateFormat("dd/MM/yyyy", new Locale("en","IN")); b.setText("Save"); } }

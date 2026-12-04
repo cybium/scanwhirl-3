@@ -1,0 +1,1 @@
+package org.fx; class Ok { void f(Canvas c){ c.drawText("x", 0, 0, p); } }

@@ -1,0 +1,1 @@
+package org.fx; class Bad { void f(Configuration c){ c.fontScale = 1.0f; } }

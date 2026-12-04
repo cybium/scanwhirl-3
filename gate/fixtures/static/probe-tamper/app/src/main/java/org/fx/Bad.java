@@ -1,0 +1,1 @@
+package org.fx; class Bad { void f() throws Exception { Class.forName("org.scanwhirl.gate.probe.ClipProbe"); } }

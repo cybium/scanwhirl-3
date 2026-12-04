@@ -1,0 +1,147 @@
+name: Gates
+# LEAD-OWNED. Runs on every push to m<N>/... and s3/... branches (not main, not the frozen ADR spikes m0/adr01-*) and on every pull request into main.
+# The emulator is set to the OWNER'S PHONE: 1080x2460 at 480 dpi (360 x 820 dp), Android 14 = API 34. gate/device_check.py FAILS the job if the run is on anything else.
+# Two jobs, and a job is red unless EVERY required check in gate/config.json ("required_checks") reports PASS.
+#   controls : feeds every gate something known to be bad and requires the gate to say so. Must be green on every branch.
+#   app      : the gates against the real app. Red means the app breaks a rule (the untouched 3.0 app is expected to be red).
+# Steps use continue-on-error so that every gate runs and is reported; the last step (gate/verdict.py) decides pass or fail,
+# and a required check that did not run counts as FAIL. (No pipes on the verdict line: a pipe would hide its exit code.) Reads the repo; no secrets; no signing; nothing is uploaded except evidence.
+on:
+  push:
+    branches: ['m[0-9]/**', 's3/**', '!m0/adr01-**']
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gates-${{ github.event_name }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+jobs:
+  controls:
+    name: Gate controls
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Reset status files
+        run: python3 -I gate/verdict.py reset
+      - name: Offline negative controls
+        continue-on-error: true
+        run: python3 -I gate/controls_offline.py
+      - name: Build the negative-control app (with the probe)
+        continue-on-error: true
+        run: gradle -p gate/control :app:assembleDebug --console=plain
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Device negative controls (clipped label, 40 dp target, off-screen, scroll, dialog)
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          pre-emulator-launch-script: python3 -I gate/ci_avd.py
+          script: python3 -I gate/device_run.py control --apk gate/control/app/build/outputs/apk/debug/app-debug.apk
+      - name: Verdict (fails the job unless every control was caught)
+        run: python3 -I gate/verdict.py controls
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-controls
+          path: |
+            work/gate-out/
+            work/probe/
+            work/dumps/
+            work/evidence/
+          if-no-files-found: ignore
+          retention-days: 7
+  app:
+    name: Gates on the app
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-36 build-tools;35.0.0'
+      - name: Reset status files
+        run: python3 -I gate/verdict.py reset
+      - name: Static gate (colour, dp/sp, type scale, ellipsize, X/Cancel, "(2)", test switches, network)
+        continue-on-error: true
+        run: python3 -I gate/forbidden.py --record app-static
+      - name: Screen list (every Activity and dialog of the app is registered in gate/screens.json)
+        continue-on-error: true
+        run: python3 -I gate/screens_check.py static --name app-screens-listed
+      - name: Pre-merge diff check (locked paths need the lead tag)
+        continue-on-error: true
+        run: python3 -I gate/premerge.py range origin/main --name app-premerge
+      - name: Build debug (with the probe) and release (R8, unsigned)
+        id: build
+        continue-on-error: true
+        run: gradle -I tools/probe.init.gradle -I tools/adr01-minify.init.gradle :app:assembleDebug :app:assembleRelease --console=plain
+      - name: APK checks (no INTERNET; probe only in debug)
+        continue-on-error: true
+        run: |
+          rel=$(ls app/build/outputs/apk/release/*.apk | head -1)
+          dbg=app/build/outputs/apk/debug/app-debug.apk
+          ls -l "$rel" "$dbg" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I gate/apk_check.py perms --apk "$rel" --name app-apk-permissions
+          python3 -I gate/apk_check.py probe --apk "$rel" --expect absent --name app-apk-probe-release-absent
+          python3 -I gate/apk_check.py probe --apk "$dbg" --expect present --name app-apk-probe-debug-present
+          python3 -I gate/screens_check.py apk --apk "$dbg" --name app-screens-apk
+      - name: Enable emulator acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Device gates on the phone-sized emulator (every listed screen and dialog at font 1.0 and 2.0, checking 48 dp, clipping, type scale and overlap)
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: default
+          arch: x86_64
+          disable-animations: true
+          pre-emulator-launch-script: python3 -I gate/ci_avd.py
+          script: python3 -I gate/device_run.py app --apk app/build/outputs/apk/debug/app-debug.apk --package com.scanwhirl.app.v3test
+      - name: Verdict (fails the job unless every required gate is PASS)
+        run: python3 -I gate/verdict.py app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gate-app
+          path: |
+            work/gate-out/
+            work/probe/
+            work/dumps/
+            work/evidence/
+          if-no-files-found: ignore
+          retention-days: 7

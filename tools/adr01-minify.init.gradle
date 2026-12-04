@@ -1,0 +1,9 @@
+// LEAD-OWNED measurement helper (ADR-01). Applies the same R8 shrink settings to every branch so APK sizes are comparable.
+// Used only by CI: gradle -I tools/adr01-minify.init.gradle :app:assembleRelease. Produces an UNSIGNED apk; no keys involved.
+allprojects { p ->
+    p.plugins.withId('com.android.application') {
+        p.android.buildTypes.release.minifyEnabled = true
+        p.android.buildTypes.release.shrinkResources = true
+        p.android.buildTypes.release.proguardFiles(p.android.getDefaultProguardFile('proguard-android-optimize.txt'))
+    }
+}

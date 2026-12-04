@@ -1,0 +1,1 @@
+package org.fx; class Bad { int c = 0xFF123456; String s = "#123456"; }

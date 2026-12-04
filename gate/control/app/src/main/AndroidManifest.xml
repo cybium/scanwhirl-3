@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="GateControl" android:debuggable="true" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity android:name=".ControlMainActivity" android:exported="true" />
+        <activity android:name=".ControlOffscreenActivity" android:exported="true" />
+        <activity android:name=".ControlScrollActivity" android:exported="true" />
+        <activity android:name=".ControlDialogActivity" android:exported="true" />
+        <activity android:name=".ControlOverlapActivity" android:exported="true" />
+        <!-- deliberately not listed in gate/screens.json: the screen-list control must catch it -->
+        <activity android:name=".ControlUnlistedActivity" android:exported="true" />
+    </application>
+</manifest>
