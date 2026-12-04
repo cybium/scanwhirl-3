@@ -39,6 +39,8 @@ public final class SearchField extends LinearLayout {
         input.setTypeface(Typeface.create(Tokens.FONT_REGULAR, Typeface.NORMAL));
         input.setIncludeFontPadding(false);
         input.setMinHeight(Ui.px(c, Tokens.DP_TARGET));
+        input.setMinimumHeight(Ui.px(c, Tokens.DP_TARGET));
+        input.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
         input.setPadding(0, 0, 0, 0);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);

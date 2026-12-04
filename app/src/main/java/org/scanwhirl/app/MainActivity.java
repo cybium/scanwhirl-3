@@ -178,12 +178,12 @@ public class MainActivity extends ComponentActivity {
 
     private void addWeight(LinearLayout parent, View child, int weight){
         parent.addView(child, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, weight));
+                0, LinearLayout.LayoutParams.MATCH_PARENT, weight));
     }
 
     private void addWeightStartingAt(LinearLayout parent, View child, int weight, float startMarginDp){
         LinearLayout.LayoutParams lp=new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, weight);
+                0, LinearLayout.LayoutParams.MATCH_PARENT, weight);
         lp.setMarginStart(Ui.px(this, startMarginDp));
         parent.addView(child, lp);
     }
