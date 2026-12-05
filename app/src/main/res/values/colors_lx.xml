@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- LX-local semantic roles from COPY_DIET A1, now theme-aware. -->
+<resources>
+    <color name="lx_primary">@color/tok_text</color>
+    <color name="lx_secondary">@color/tok_text_2</color>
+    <color name="lx_tertiary">@color/tok_text_3</color>
+    <color name="lx_action">@color/tok_accent</color>
+    <color name="lx_warning">@color/tok_warn</color>
+</resources>

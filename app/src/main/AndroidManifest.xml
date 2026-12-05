@@ -1,0 +1,254 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Legacy storage permission for Android 9 and older only (the app writes into Documents
+         through MediaStore on newer versions). -->
+    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
+    <!-- Security audit: ScanWhirl is offline by design. ML Kit's code scanner pulls in Google's
+         telemetry transport (transport-runtime / transport-backend-cct) and okhttp, and THOSE
+         libraries declare INTERNET and ACCESS_NETWORK_STATE. The app never opens a socket, so the
+         permission is stripped from the merged manifest for the shipped build. -->
+    <uses-permission android:name="android.permission.INTERNET" tools:node="remove" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" tools:node="remove" />
+    <!-- L2: fingerprint/face unlock for the Vault (API 28+); the passcode works everywhere. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
+
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera.autofocus"
+        android:required="false" />
+
+    <application
+        android:name=".ScanWhirlApp"
+        android:allowBackup="false"
+        android:dataExtractionRules="@xml/data_extraction_rules"
+        android:fullBackupContent="@xml/backup_rules"
+        android:icon="@mipmap/ic_launcher"
+        android:label="${appLabel}"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.ScanWhirl"
+        android:enableOnBackInvokedCallback="true">
+
+        <!-- test26 T3.9: Home is the launcher now; the globe activity stays
+             in the tree (unreachable) until T7 removes it. -->
+        <!-- v2 shell: Library · Tools · Scan · Vault · Me (01_home_A).
+             Its launcher entry is the activity-alias pair below (cyan default,
+             gold when the Pro accent is chosen). -->
+        <activity
+            android:name=".ui.shell.ShellActivity"
+            android:exported="true"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <activity-alias
+            android:name=".ui.shell.ShellActivityCyan"
+            android:targetActivity=".ui.shell.ShellActivity"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:label="${appLabel}"
+            android:roundIcon="@mipmap/ic_launcher_round">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".ui.shell.ShellActivityGold"
+            android:targetActivity=".ui.shell.ShellActivity"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_gold"
+            android:label="${appLabel}"
+            android:roundIcon="@mipmap/ic_launcher_round_gold">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <!-- L2 v2 Vault (04_vault): setup, unlock, private files, backup/restore. -->
+        <activity
+            android:name=".ui.vault.VaultActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- Full Backup 2.0: one encrypted file with the library, the Vault and settings. -->
+        <activity
+            android:name=".ui.backup.BackupActivity"
+            android:exported="false"
+            android:label="@string/backup_title"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <!-- L2 v2 QR code reader: scan result, actions and the local history. -->
+        <activity
+            android:name=".ui.qr.QrActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.DocumentViewerActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.PdfViewerActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.SettingsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.TrashActivity"
+            android:exported="false"
+            android:label="@string/trash_title"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.MergePdfActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <!-- v2 UI: 03_tools_hub — the L4 shared setup, result and passport-crop screens. -->
+        <activity
+            android:name=".ui.tools.ToolSetupActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.tools.ToolResultActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.tools.PassportActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.tools.IdCardActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.tools.PhotoCropFlowActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <!-- FORM1: form-ready photo and signature (SAF pick, aspect crop, exact-KB JPG). -->
+        <activity
+            android:name=".ui.tools.form.FormReadyActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <!-- LX: Link index. Internal only; the shell exposes the tool tile. -->
+        <activity
+            android:name=".ui.tools.linkindex.LinkIndexActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.tools.BusinessCardActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.tools.BatchActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.ExportResultActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <!-- L3: Tools/Home Protect PDF and Unlock PDF — document chooser, then the sheet. -->
+        <activity
+            android:name=".ui.protect.LockToolsActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity" />
+
+        <activity
+            android:name=".ui.PageViewerActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.DocumentViewerActivity" />
+
+        <!-- L5 Edit & sign: the stamp editor (Sign / text / draw / highlight / watermark /
+             page numbers / stamp / redact). Launched with a document id and optional tool. -->
+        <activity
+            android:name=".ui.stamp.StampEditorActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.ScanReviewActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="stateHidden|adjustResize" />
+
+        <!-- test26 P6 OCR Editor (§4.7): adjustResize keeps the keyboard off the EditText. -->
+        <activity
+            android:name=".ui.OcrEditorActivity"
+            android:exported="false"
+            android:parentActivityName=".ui.shell.ShellActivity"
+            android:windowSoftInputMode="adjustResize" />
+
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Stores the in-app language on Android < 13 (AppCompat per-app locale). -->
+        <service
+            android:name="androidx.appcompat.app.AppLocalesMetadataHolderService"
+            android:enabled="false"
+            android:exported="false">
+            <meta-data
+                android:name="autoStoreLocales"
+                android:value="true" />
+        </service>
+
+        <!-- C1 #10: Android 11+ has the photo picker built in; on API 19-29 the system only gets it
+             from the backported Play services module. This entry asks Play services to install that
+             module with the app. Without it PickVisualMedia (IdCard) falls back to
+             ACTION_OPEN_DOCUMENT. It adds no permission (the app is offline by design).
+             https://developer.android.com/training/data-storage/shared/photopicker -->
+        <service
+            android:name="com.google.android.gms.metadata.ModuleDependencies"
+            android:enabled="false"
+            android:exported="false"
+            tools:ignore="MissingClass">
+            <intent-filter>
+                <action android:name="com.google.android.gms.metadata.MODULE_DEPENDENCIES" />
+            </intent-filter>
+            <meta-data
+                android:name="photopicker_activity:0:required"
+                android:value="" />
+        </service>
+
+        <!-- PM-1.5: the app has no INTERNET permission, so ask Google Play to install the unbundled
+             ML Kit text-recognition (Latin) and code-scanner modules together with the app, instead of
+             on first use. (Devanagari OCR is bundled in the APK; the document scanner is a Play services module.) -->
+        <meta-data
+            android:name="com.google.mlkit.vision.DEPENDENCIES"
+            android:value="ocr,barcode_ui" />
+    </application>
+</manifest>

@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L5 wave 2: Organize page draft (PM-2.2b engine messages, PM-2.2c draft bar and prompts). -->
+<resources>
+    <string name="j5_title">Reorder</string>
+    <string name="j5_organized_name">%1$s (organized)</string>
+    <string name="j5_name_required">Enter a name for this copy.</string>
+    <string name="j5_save_failed_title">Couldn’t save</string>
+    <string name="j5_save_failed">Your changes are still here. %1$s</string>
+    <string name="j5_retry">Try again</string>
+    <string name="j5_hold_hint">Hold and drag to reorder.</string>
+    <string name="j5_was_page">was p.%1$d</string>
+    <string name="j5_original_page">originally page %1$d</string>
+    <string name="j5_move_first">Move to first</string>
+    <string name="j5_move_page_up">Move page %1$d up</string>
+    <string name="j5_move_earlier">Move page %1$d earlier</string>
+    <string name="j5_move_later">Move page %1$d later</string>
+    <string name="j5_single_move_hint">Only this page moves; your selection stays.</string>
+    <string name="j5_organize_needs_saved">Save this PDF to the Library first to organize its pages.</string>
+    <string name="j5_organize_needs_pages">This PDF has no page images to reorder.</string>
+    <string name="j5_move_page_down">Move page %1$d down</string>
+    <string name="j5_move_page_first">Move page %1$d to first</string>
+    <string name="j5_move_page_last">Move page %1$d to last</string>
+    <string name="j5_delete_page_number">Delete page %1$d</string>
+    <string name="j5_move_last">Move to last</string>
+    <string name="j5_move_selected">Move selected pages…</string>
+    <string name="j5_delete_page">Delete page</string>
+    <string name="j5_move">Move</string>
+    <string name="j5_moved_one">Page moved</string>
+    <string name="j5_moved">Pages moved</string>
+    <string name="j5_rotated_one">Page rotated</string>
+    <string name="j5_rotated">Pages rotated</string>
+    <string name="j5_added">Pages added</string>
+    <string name="j5_deselect_all">Deselect all</string>
+    <string name="j5_before">Before page</string>
+    <string name="j5_after">After page</string>
+    <string name="j5_choose_other_page">Choose a page outside your selection.</string>
+    <string name="j5_order_preview">New order: %1$s</string>
+    <plurals name="j5_summary_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="j5_summary_moved">
+        <item quantity="one">%1$d moved</item>
+        <item quantity="other">%1$d moved</item>
+    </plurals>
+    <plurals name="j5_summary_edited">
+        <item quantity="one">%1$d edited</item>
+        <item quantity="other">%1$d edited</item>
+    </plurals>
+    <plurals name="j5_summary_deleted">
+        <item quantity="one">%1$d deleted</item>
+        <item quantity="other">%1$d deleted</item>
+    </plurals>
+    <plurals name="page_deleted_count">
+        <item quantity="one">Page deleted</item>
+        <item quantity="other">%1$d pages deleted</item>
+    </plurals>
+    <!-- Engine -->
+    <string name="draft_open_refused">Finish or discard the unsaved page edits first.</string>
+    <string name="draft_stale">This document changed after the edits started. They can only be discarded.</string>
+    <string name="draft_damaged">These unsaved edits are damaged and can only be discarded.</string>
+    <string name="draft_edited_name">%1$s (edited)</string>
+
+    <!-- Organize screen -->
+    <string name="draft_header">Draft · %1$s · %2$s</string>
+    <plurals name="draft_pages">
+        <item quantity="one">%d page</item>
+        <item quantity="other">%d pages</item>
+    </plurals>
+    <plurals name="draft_changes">
+        <item quantity="one">%d change</item>
+        <item quantity="other">%d changes</item>
+    </plurals>
+    <string name="draft_save_new">Save as new copy</string>
+    <string name="draft_bar_discard">Discard</string>
+    <string name="draft_bar_replace">Replace</string>
+    <string name="draft_bar_save">Save copy</string>
+    <string name="draft_replace">Replace original</string>
+    <string name="draft_discard">Discard</string>
+    <string name="draft_keep_editing">Keep editing</string>
+    <string name="draft_back_title">Unsaved page edits</string>
+    <string name="draft_back_msg">Save these edits as a new copy, or discard them.</string>
+    <string name="draft_replace_title">Replace “%1$s”?</string>
+    <string name="draft_replace_msg">“%1$s” moves to Trash as the previous version. You can restore it.</string>
+    <string name="draft_discard_msg">Discard %1$d page edits? The saved document stays as it is.</string>
+    <string name="draft_saved_new">Saved as “%1$s”</string>
+    <string name="draft_replaced">Replaced. The previous version is in Trash.</string>
+    <string name="trash_previous_version">%1$s (previous version)</string>
+
+    <!-- Selection mode (owner revision) -->
+    <string name="draft_select_all">Select all</string>
+    <string name="draft_delete_msg">The pages leave the draft. The saved document stays as it is.</string>
+    <string name="draft_rotate_left">Rotate left</string>
+    <string name="draft_rotate_right">Rotate right</string>
+    <string name="draft_duplicate">Duplicate</string>
+    <string name="draft_insert_here">Insert pages here</string>
+    <string name="draft_extract_new">Extract to new document</string>
+    <string name="draft_move_to">Move to…</string>
+    <string name="draft_move_to_hint">Page number</string>
+    <string name="draft_move_invalid">That page does not exist.</string>
+    <plurals name="draft_delete_title">
+        <item quantity="one">Delete %1$d page?</item>
+        <item quantity="other">Delete %1$d pages?</item>
+    </plurals>
+
+    <!-- Insert pages (Free, Organize) -->
+    <string name="insert_pages_title">Add pages from</string>
+    <string name="insert_from_camera">Scan with camera</string>
+    <string name="insert_from_photos">Photos</string>
+    <string name="insert_from_document">Another document</string>
+    <string name="insert_position_title">Where to add them?</string>
+    <string name="insert_at_start">At the start</string>
+    <string name="insert_after_page">After page…</string>
+    <string name="insert_at_end">At the end</string>
+    <string name="insert_page_hint">Page number</string>
+    <string name="insert_page_invalid">That page does not exist.</string>
+    <string name="insert_none">No pages were added.</string>
+    <string name="grid_empty">No pages here yet.</string>
+    <plurals name="insert_done">
+        <item quantity="one">Added %1$d page</item>
+        <item quantity="other">Added %1$d pages</item>
+    </plurals>
+
+    <!-- Accessibility: page tiles and canvas marks announce position and state, and expose
+         move/resize/rotate as custom actions (TalkBack local context menu). -->
+    <string name="a11y_page_of">Page %1$d of %2$d</string>
+    <string name="a11y_page_of_selected">Page %1$d of %2$d, selected</string>
+    <string name="a11y_select_page_of">Select page %1$d of %2$d</string>
+    <string name="a11y_moved_to">Moved to page %1$d of %2$d</string>
+    <string name="a11y_page_image">Page %1$d of %2$d</string>
+    <string name="a11y_no_mark_selected">Page %1$d of %2$d. No mark selected.</string>
+    <string name="a11y_mark_selected">%1$s, selected on page %2$d of %3$d</string>
+    <string name="a11y_mark_text">Text</string>
+    <string name="a11y_mark_signature">Signature</string>
+    <string name="a11y_mark_picture">Picture</string>
+    <string name="a11y_mark_highlight">Highlight</string>
+    <string name="a11y_mark_badge">Badge</string>
+    <string name="a11y_mark_redact">Redaction</string>
+    <string name="a11y_mark_ink">Ink</string>
+    <string name="a11y_mark_watermark">Watermark</string>
+    <string name="a11y_mark_page_number">Page number</string>
+    <string name="a11y_move_left">Move left</string>
+    <string name="a11y_move_right">Move right</string>
+    <string name="a11y_move_up">Move up</string>
+    <string name="a11y_move_down">Move down</string>
+    <string name="a11y_grow">Make bigger</string>
+    <string name="a11y_shrink">Make smaller</string>
+    <string name="a11y_rotate_cw">Rotate clockwise</string>
+    <string name="a11y_rotate_ccw">Rotate anticlockwise</string>
+    <string name="a11y_delete_mark">Delete mark</string>
+
+    <!-- Scan review: short visual hint, full name for TalkBack. -->
+    <string name="review_name_hint">Name</string>
+    <string name="ocr_page_sub_short">%1$s · %2$d / %3$d</string>
+</resources>

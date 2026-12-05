@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- L3 v2 "Book pages" tool (70_APP_DESIGN.md §3, Create). -->
+    <string name="book_gutter_horizontal">Pages will be turned upright.</string>
+    <string name="book_scanner_fallback">The scanner is not available. Pick photos instead.</string>
+    <string name="book_failed">Could not split the photos: %1$s</string>
+</resources>

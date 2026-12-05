@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Hindi follows the judged glossary (next/docs/review/JUDGE_HINDI.md): page = पन्ना / पन्ने. -->
+    <plurals name="viewer_meta">
+        <item quantity="one">%1$d पन्ना · %2$s</item>
+        <item quantity="other">%1$d पन्ने · %2$s</item>
+    </plurals>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Lane C canvas roles. The canvas follows the theme; the page and its edge stay paper. -->
+<resources>
+    <color name="sw_cc_canvas">@color/tok_canvas</color>
+    <color name="sw_cc_page">#FFFFFFFF</color>
+    <color name="sw_cc_page_edge">#3DFFFFFF</color>
+    <color name="sw_cc_boundary">@color/tok_boundary</color>
+</resources>

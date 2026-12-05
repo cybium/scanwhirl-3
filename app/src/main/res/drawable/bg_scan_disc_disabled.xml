@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- UI-identity (I4): disabled face. The disc keeps its 74dp footprint and separation;
+     only the face loses the brand cyan so a disabled action never reads as ready. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="oval">
+            <solid android:color="@android:color/transparent" />
+        </shape>
+    </item>
+    <item
+        android:left="8dp"
+        android:top="8dp"
+        android:right="8dp"
+        android:bottom="8dp">
+        <shape android:shape="oval">
+            <solid android:color="@color/rv_bg" />
+        </shape>
+    </item>
+    <item
+        android:left="11dp"
+        android:top="11dp"
+        android:right="11dp"
+        android:bottom="11dp">
+        <shape android:shape="oval">
+            <solid android:color="#29363C" />
+        </shape>
+    </item>
+</layer-list>

@@ -1,0 +1,234 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L4 tools lane strings. Copy stays short: no long dash in user-visible text. -->
+<resources>
+    <string name="op_no_space">Not enough storage space. Free some and try again.</string>
+    <string name="op_publish_failed">Could not add the document. Try again.</string>
+
+    <!-- v2 UI: 03_tools_hub - shared setup screen -->
+    <string name="tools_setup_back">Back</string>
+    <string name="tools_setup_source">Source</string>
+    <string name="tools_setup_options">Options</string>
+    <plurals name="tools_setup_doc_meta">
+        <item quantity="one">%1$d page · %2$s</item>
+        <item quantity="other">%1$d pages · %2$s</item>
+    </plurals>
+    <string name="tools_setup_no_docs">No documents yet.\nScan one first.</string>
+    <string name="tools_setup_pick_one">Pick a document.</string>
+    <string name="tools_setup_locked">Locked</string>
+    <string name="tools_setup_unlock_consent_title">This PDF is protected</string>
+    <string name="tools_setup_unlock_consent_body">To use it in %1$s, ScanWhirl removes its password from the copy in your library. You can protect it again afterwards.</string>
+    <string name="tools_setup_unlock_consent_primary">Remove password and continue</string>
+    <string name="tools_setup_need_two">Choose at least two documents.</string>
+    <string name="tools_setup_merge_device">Merge PDFs from this phone</string>
+    <string name="tools_setup_merge_note">Pick two or more documents. They join in the order you tap them.</string>
+    <string name="tools_setup_zip_note">Pick the documents to pack into one ZIP.</string>
+    <string name="tools_setup_zip_name">ScanWhirl export</string>
+    <string name="tools_setup_ranges_hint">1-3, 5, 8-</string>
+    <string name="tools_setup_ranges_example">Type pages, for example 1-3, 5, 8-</string>
+    <plurals name="tools_setup_split_preview">
+        <item quantity="one">%1$d new document: %2$s</item>
+        <item quantity="other">%1$d new documents: %2$s</item>
+    </plurals>
+    <plurals name="tools_setup_extract_preview">
+        <item quantity="one">%1$d page kept: %2$s</item>
+        <item quantity="other">%1$d pages kept: %2$s</item>
+    </plurals>
+    <string name="tools_setup_bad_ranges">Type pages like 1-3, 5, 8-</string>
+    <string name="tools_setup_jpg">JPG</string>
+    <string name="tools_setup_png">PNG</string>
+    <string name="tools_setup_quality">Quality</string>
+    <string name="tools_setup_quality_value">%1$d%%</string>
+    <string name="tools_setup_images_note">One page at a time. Several pages go in a ZIP.</string>
+    <string name="tools_setup_target_hint">Target size, e.g. 500 KB or 2 MB</string>
+    <string name="tools_setup_bad_target">Type a size like 500 KB or 2 MB.</string>
+    <string name="tools_setup_level_light">Light</string>
+    <string name="tools_setup_level_medium">Medium</string>
+    <string name="tools_setup_level_strong">Strong</string>
+    <string name="tools_setup_estimate">Estimated size: %1$s</string>
+    <string name="tools_setup_compress_note">Choose a level, or type the size you need.</string>
+    <string name="tools_setup_name_hint">Name (optional)</string>
+    <string name="tools_setup_long_calculating">Measuring the pages…</string>
+    <plurals name="tools_setup_long_note">
+        <item quantity="one">Makes %1$d image, 1080 px wide, up to 16,000 px tall.</item>
+        <item quantity="other">Makes %1$d images, 1080 px wide, up to 16,000 px tall.</item>
+    </plurals>
+    <string name="tools_setup_long_failed">A page is too tall for one image. Reduce it first.</string>
+    <string name="tools_setup_word_note">One paragraph per OCR line, with a page break between pages.</string>
+    <string name="tools_setup_word_pictures">Include page pictures</string>
+    <string name="tools_setup_word_pictures_note">Each page image sits above the text of that page.</string>
+    <string name="tools_setup_pptx_note">Each page becomes a picture slide. The recognised text goes into the speaker notes.</string>
+    <string name="tools_setup_excel_tables_only">Tables only</string>
+    <string name="tools_setup_excel_all_text">All text</string>
+    <string name="tools_setup_excel_note">Tables are detected automatically. Check the columns before sorting or summing; values can land in a different column.</string>
+    <string name="tools_excel_no_table">No table found on this page.</string>
+    <string name="tools_excel_tables_note">Tables found on %1$d of %2$d pages</string>
+    <string name="tools_excel_no_tables_title">No tables found</string>
+    <string name="tools_excel_no_tables_msg">No page in this document has a table. You can export all the text instead.</string>
+    <string name="tools_excel_export_all">Export all text instead</string>
+    <string name="tools_word_no_text">No text was recognised. If this page is in Hindi, set Text reading language to Hindi in Settings, then try again.</string>
+    <string name="tools_word_no_text_title">No text found</string>
+    <string name="tools_word_change_language">Change text reading language</string>
+
+    <!-- v2 UI: 03_tools_hub - batch tools -->
+    <string name="tools_batch_title">Batch tools</string>
+    <string name="tools_batch_hint">Pick the documents, then one action for all of them.</string>
+    <string name="tools_batch_select_all">Select all</string>
+    <string name="tools_batch_count">%1$d of %2$d selected</string>
+    <string name="tools_batch_search">Find a document</string>
+    <string name="tools_batch_continue">Continue</string>
+    <string name="tools_batch_none">Pick at least one document.</string>
+    <string name="tools_batch_action_title">What should run?</string>
+    <string name="tools_batch_action_note">One document at a time. A failure does not stop the rest.</string>
+    <string name="tools_batch_export_pdf">Export as PDF</string>
+    <string name="tools_batch_start">Start</string>
+    <string name="tools_batch_one_zip">One ZIP for all</string>
+    <string name="tools_batch_per_doc">ZIP per document</string>
+    <string name="tools_batch_password">One password for all</string>
+    <string name="tools_batch_password_short">Use at least 6 characters.</string>
+    <string name="tools_batch_progress_title">Batch running</string>
+    <string name="tools_batch_progress_start">Preparing…</string>
+    <string name="tools_batch_progress_msg">Document %1$d of %2$d · %3$s</string>
+    <string name="tools_batch_cancelling">Finishing the current document…</string>
+    <string name="tools_batch_cancel_note">Cancel stops after the current document. Finished copies stay.</string>
+    <string name="tools_batch_summary_title">%1$d done, %2$d failed</string>
+    <string name="tools_batch_line_failed">%1$s: %2$s</string>
+    <string name="tools_batch_share_all">Share all</string>
+    <string name="tools_batch_show_library">Show in library</string>
+    <string name="tools_batch_failed">Batch could not finish: %1$s</string>
+    <string name="tools_batch_pro_title">Batch tools are Pro</string>
+    <string name="tools_batch_pro_note">One purchase unlocks Batch tools and every Power Pack tool.</string>
+    <string name="tools_import_plan_title">This PDF has %1$d pages</string>
+    <string name="tools_import_plan_msg">About %1$s needed; %2$s free. Import all, or choose pages.</string>
+    <string name="tools_import_all">Import all</string>
+    <string name="tools_import_choose_pages">Choose pages</string>
+    <string name="tools_import_range_title">Choose pages</string>
+    <string name="tools_import_range_msg">Pages to import, for example 1-20, 45.</string>
+    <string name="tools_import_range_error">Type pages like 1-20, 45.</string>
+    <string name="tools_import_pages">Import pages</string>
+    <string name="tools_import_progress_title">Importing…</string>
+    <string name="tools_import_progress_msg">Page %1$d of %2$d</string>
+    <string name="tools_import_starting">Preparing the PDF…</string>
+    <string name="tools_import_cancel_note">Cancel stops the import as soon as it can.</string>
+    <string name="tools_import_no_space">This PDF needs %1$s and would leave %2$s free. Free space first.</string>
+    <string name="tools_import_low_space_title">Not enough free space</string>
+    <string name="tools_setup_no_text">Pages without text are read first, on this phone. This can take a moment.</string>
+    <string name="tools_setup_metadata_note">A clean copy without EXIF or thumbnails. The original is kept.</string>
+    <string name="tools_setup_id_note">Front on top, back below, on one A4 page.</string>
+    <string name="tools_setup_id_front">Front of the card</string>
+    <string name="tools_setup_id_back">Back of the card</string>
+    <string name="tools_setup_need_front">Choose the front of the card.</string>
+    <string name="tools_setup_need_back">Choose the back of the card.</string>
+    <string name="tools_setup_image_failed">That image cannot be read.</string>
+    <string name="tools_setup_run">Continue</string>
+    <string name="tools_setup_working">Working…</string>
+    <string name="tools_setup_failed">Could not finish: %1$s</string>
+    <string name="tools_setup_nothing">This tool has no options.</string>
+    <string name="tools_id_card_name">ID card</string>
+    <string name="tools_tool_to_powerpoint">Slides</string>
+    <string name="tools_tool_batch">Batch</string>
+    <string name="tools_id_hint">Scan the front, then the back. Choose one page or one page per side.</string>
+    <string name="tools_id_front_title">Front side</string>
+    <string name="tools_id_front_msg">Scan the front, or pick a photo from the gallery.</string>
+    <string name="tools_id_scan_camera">Scan with camera</string>
+    <string name="tools_id_pick_gallery">Pick from gallery</string>
+    <string name="tools_id_back_title">Add the back side?</string>
+    <string name="tools_id_back_msg">A back side can go below the front on the same page.</string>
+    <string name="tools_id_front_only">Front only</string>
+    <string name="tools_id_layout_title">Layout</string>
+    <string name="tools_id_layout_msg">How to save the card? Last time: %1$s.</string>
+    <string name="tools_id_layout_one">Both sides on one page</string>
+    <string name="tools_id_paper_title">Paper size</string>
+    <string name="tools_id_paper_a4">A4</string>
+    <string name="tools_id_paper_letter">US Letter</string>
+    <string name="tools_id_layout_own">Each side on its own page</string>
+    <string name="tools_id_failed">Could not create the card: %1$s</string>
+
+    <!-- v2 UI: 03_tools_hub - business card -->
+    <string name="tools_bc_hint">Scan a card, check the fields, then save or share it.</string>
+    <string name="tools_bc_scan_msg">Scan the card, or pick a photo from the gallery.</string>
+    <string name="tools_bc_scan">Scan card</string>
+    <string name="tools_bc_reading">Reading the card…</string>
+    <string name="tools_bc_no_text">No text was found. Try a sharper photo.</string>
+    <string name="tools_bc_failed">Could not read the card: %1$s</string>
+    <string name="tools_bc_name">Name</string>
+    <string name="tools_bc_company">Company</string>
+    <string name="tools_bc_job">Job title</string>
+    <string name="tools_bc_phone">Phone</string>
+    <string name="tools_bc_email">Email</string>
+    <string name="tools_bc_website">Website</string>
+    <string name="tools_bc_address">Address</string>
+    <string name="tools_bc_save_contact">Save to contacts</string>
+    <string name="tools_bc_share_vcard">Share as vCard</string>
+    <string name="tools_bc_save_image">Save card image</string>
+    <string name="tools_bc_need_name">Add a name first.</string>
+    <string name="tools_bc_contacts_failed">No contacts app can take this card.</string>
+    <string name="tools_bc_vcard_failed">Could not share the vCard: %1$s</string>
+    <string name="tools_bc_document_name">Business card</string>
+
+    <!-- v2 UI: 03_tools_hub - result screen -->
+    <string name="tools_result_done">Done</string>
+    <string name="tools_result_preview">Result preview</string>
+    <string name="tools_result_name_more">%1$s +%2$d more</string>
+    <plurals name="tools_result_pages">
+        <item quantity="one">%1$d page</item>
+        <item quantity="other">%1$d pages</item>
+    </plurals>
+    <plurals name="tools_result_documents">
+        <item quantity="one">%1$d document</item>
+        <item quantity="other">%1$d documents</item>
+    </plurals>
+    <plurals name="tools_result_files_count">
+        <item quantity="one">%1$d file</item>
+        <item quantity="other">%1$d files</item>
+    </plurals>
+    <string name="tools_result_with_size">%1$s · %2$s</string>
+    <string name="tools_result_type_docx">DOCX</string>
+    <string name="tools_result_type_xlsx">XLSX</string>
+    <string name="tools_result_type_pptx">PPTX</string>
+    <string name="tools_result_pptx_note">Picture slides · text in notes</string>
+    <string name="tools_result_type_zip">ZIP</string>
+    <string name="tools_result_type_pdf">PDF</string>
+    <plurals name="tools_result_sheets">
+        <item quantity="one">%1$d sheet</item>
+        <item quantity="other">%1$d sheets</item>
+    </plurals>
+    <plurals name="tools_result_slides">
+        <item quantity="one">%1$d slide</item>
+        <item quantity="other">%1$d slides</item>
+    </plurals>
+    <plurals name="tools_result_summary_docs">
+        <item quantity="one">%1$d documents · %2$d page · %3$s</item>
+        <item quantity="other">%1$d documents · %2$d pages · %3$s</item>
+    </plurals>
+    <plurals name="tools_result_summary_one_doc">
+        <item quantity="one">%1$d page · %2$s</item>
+        <item quantity="other">%1$d pages · %2$s</item>
+    </plurals>
+    <plurals name="tools_result_summary_files">
+        <item quantity="one">%1$d file · %2$s</item>
+        <item quantity="other">%1$d files · %2$s</item>
+    </plurals>
+    <string name="tools_result_open">Open</string>
+    <string name="tools_result_share">Share</string>
+    <string name="tools_result_save">Save as…</string>
+    <string name="tools_result_also_save">Also save in Documents</string>
+    <string name="tools_result_library">Show in library</string>
+    <string name="tools_result_undo">Undo</string>
+    <string name="tools_result_nothing">Nothing was created.</string>
+    <string name="tools_result_open_failed">No app on this phone can open this file.</string>
+    <string name="tools_result_saved">Saved %1$s</string>
+    <string name="tools_result_save_failed">Could not save: %1$s</string>
+    <string name="tools_result_undone">The new copy was removed.</string>
+
+    <!-- UI-B3 (#12): the extra destinations live behind one disclosure. -->
+    <string name="tools_result_more_options">More options</string>
+    <string name="tools_result_fewer_options">Fewer options</string>
+    <string name="tools_result_choose_location">Choose another location</string>
+
+    <!-- v2 UI: 03_tools_hub - passport crop preset -->
+    <string name="tools_passport_hint">Drag the corners to the edges of the passport photo.</string>
+    <string name="tools_passport_apply">Crop and save</string>
+    <string name="tools_passport_name">Passport photo</string>
+    <string name="tools_passport_failed">Could not crop the photo.</string>
+    <string name="tools_passport_failed_with">Could not crop the photo: %1$s</string>
+</resources>

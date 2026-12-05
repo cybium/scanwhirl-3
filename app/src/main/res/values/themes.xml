@@ -1,0 +1,388 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- W5a: one DayNight theme. Every colour below is a semantic token, so
+         values/ (light) and values-night/ (dark) supply the whole palette. "Dark
+         only" hard-coded surfaces were removed from the kit; the old flat palette
+         survives only as aliases in colors*.xml. -->
+    <!-- Base holds all items; Theme.ScanWhirl (here and in values-v27/) is the
+         qualifier-specific shell so we can add windowLightNavigationBar on API 27+
+         without a ResourceCycle lint error. -->
+    <style name="Base.Theme.ScanWhirl" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/sf_primary</item>
+        <item name="colorOnPrimary">@color/sf_on_primary</item>
+        <item name="colorPrimaryContainer">@color/sf_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/sf_on_primary_container</item>
+        <item name="colorSecondary">@color/sf_secondary</item>
+        <item name="colorSecondaryContainer">@color/sf_secondary_container</item>
+        <item name="colorTertiary">@color/sf_tertiary</item>
+        <item name="colorOnTertiary">@color/sf_on_tertiary</item>
+        <item name="colorError">@color/laser_danger</item>
+        <item name="colorOnError">@color/sf_on_primary</item>
+        <item name="android:colorBackground">@color/sf_background</item>
+        <item name="colorSurface">@color/sf_surface</item>
+        <item name="colorOnSurface">@color/sf_on_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/sf_surface</item>
+        <item name="colorSurfaceContainerLow">@color/tok_surface_2</item>
+        <item name="colorSurfaceContainer">@color/sf_surface</item>
+        <item name="colorSurfaceContainerHigh">@color/glass_surface_raised</item>
+        <item name="colorSurfaceContainerHighest">@color/glass_surface_high</item>
+        <item name="colorSurfaceVariant">@color/sf_surface_variant</item>
+        <item name="colorOnSurfaceVariant">@color/sf_on_surface_variant</item>
+        <item name="colorOutline">@color/sf_outline</item>
+        <item name="colorOutlineVariant">@color/sf_outline_variant</item>
+        <item name="android:statusBarColor">@color/sf_surface</item>
+        <!-- API 24-26 draw white system nav icons, so the bar stays dark there.
+             values-v27/ overrides with the themed bar + light icons (API 27+). -->
+        <item name="android:navigationBarColor">@color/tok_nav_bar_dark</item>
+        <item name="android:windowLightStatusBar">@bool/sw_light_system_bars</item>
+        <item name="android:textColorPrimary">@color/text_hologram_hi</item>
+        <item name="android:textColorSecondary">@color/text_hologram_mid</item>
+
+        <item name="alertDialogTheme">@style/ThemeOverlay.ScanWhirl.Dialog</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.ScanWhirl.Dialog</item>
+        <item name="popupMenuStyle">@style/Widget.ScanWhirl.PopupMenu</item>
+        <item name="actionOverflowMenuStyle">@style/Widget.ScanWhirl.PopupMenu.Overflow</item>
+        <item name="materialButtonStyle">@style/Widget.ScanWhirl.Button.Primary</item>
+        <item name="materialCardViewStyle">@style/Widget.ScanWhirl.Card</item>
+        <item name="switchStyle">@style/Widget.ScanWhirl.Switch</item>
+    </style>
+    <!-- Shell for API < 27: inherits all base items, no windowLightNavigationBar -->
+    <style name="Theme.ScanWhirl" parent="Base.Theme.ScanWhirl" />
+
+    <!-- Dialog & Sheet Window Animations -->
+    <style name="Animation.ScanWhirl.Card" parent="android:Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/dialog_card_enter</item>
+        <item name="android:windowExitAnimation">@anim/dialog_card_exit</item>
+    </style>
+
+    <style name="Animation.ScanWhirl.Sheet" parent="android:Animation.Dialog">
+        <item name="android:windowEnterAnimation">@anim/sheet_enter</item>
+        <item name="android:windowExitAnimation">@anim/sheet_exit</item>
+    </style>
+
+    <!-- Neural Vault Glass Dialog Theme (Card) -->
+    <style name="ThemeOverlay.ScanWhirl.Dialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <!-- W5a: a token surface, never the dark-only glass drawable. -->
+        <item name="android:windowBackground">@color/tok_surface</item>
+        <item name="android:backgroundDimAmount">0.85</item>
+        <item name="colorSurface">@color/tok_surface</item>
+        <item name="colorOnSurface">@color/text_hologram_hi</item>
+        <item name="android:textColorPrimary">@color/text_hologram_hi</item>
+        <item name="android:textColorSecondary">@color/text_hologram_mid</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.ScanWhirl.Button.DialogPositive</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.ScanWhirl.Button.DialogNegative</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.ScanWhirl.Button.DialogNegative</item>
+    </style>
+
+    <!-- Neural Vault Glass Sheet Theme -->
+    <style name="ThemeOverlay.ScanWhirl.Dialog.Sheet" parent="ThemeOverlay.ScanWhirl.Dialog">
+        <item name="android:windowBackground">@color/tok_surface</item>
+    </style>
+
+    <!-- Danger Dialog Overlay -->
+    <style name="ThemeOverlay.ScanWhirl.Dialog.Danger" parent="ThemeOverlay.ScanWhirl.Dialog">
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.ScanWhirl.Button.DialogDanger</item>
+    </style>
+
+    <!-- Dialog Buttons -->
+    <style name="Widget.ScanWhirl.Button.DialogPositive" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/cyan_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.DialogNegative" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/text_hologram_mid</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.DialogDanger" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:textColor">@color/laser_danger</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <!-- App Button System. C1: one action look for the commit/primary. The selector keeps a
+         real disabled fill (surface_3 + secondary ink), not diluted cyan. -->
+    <style name="Widget.ScanWhirl.Button.Primary" parent="Widget.Material3.Button">
+        <item name="backgroundTint">@color/sel_kit_primary_bg</item>
+        <item name="android:textColor">@color/sel_kit_primary_text</item>
+        <item name="iconTint">@color/sel_kit_primary_text</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textSize">@dimen/sw_text_body</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:insetLeft">0dp</item>
+        <item name="android:insetRight">0dp</item>
+        <item name="android:paddingLeft">@dimen/sw_primary_pad_h</item>
+        <item name="android:paddingRight">@dimen/sw_primary_pad_h</item>
+        <item name="android:paddingTop">@dimen/sw_primary_pad_v</item>
+        <item name="android:paddingBottom">@dimen/sw_primary_pad_v</item>
+        <item name="cornerRadius">@dimen/sw_primary_radius</item>
+        <item name="android:minHeight">@dimen/sw_primary_height</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconPadding">8dp</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.Secondary" parent="Widget.Material3.Button.OutlinedButton">
+        <!-- UX L5-04: a functional outline clears 3:1 against the adjacent ink. -->
+        <item name="strokeColor">@color/sw_boundary_functional</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/text_hologram_hi</item>
+        <item name="iconTint">@color/cyan_primary</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="cornerRadius">@dimen/sw_radius_control</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.Danger" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="strokeColor">@color/laser_danger_border</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="android:textColor">@color/laser_danger</item>
+        <item name="iconTint">@color/laser_danger</item>
+        <item name="backgroundTint">@color/laser_danger_surface</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="cornerRadius">@dimen/sw_radius_control</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.Pro" parent="Widget.Material3.Button">
+        <item name="android:background">@drawable/bg_pro_tile</item>
+        <item name="backgroundTint">@null</item>
+        <item name="android:textColor">@color/text_hologram_hi</item>
+        <item name="iconTint">@color/gold_pro_primary</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.Dock" parent="Widget.Material3.Button.TextButton">
+        <item name="android:textColor">@color/text_hologram_hi</item>
+        <item name="iconTint">@color/tok_accent</item>
+        <!-- UX L5-04: dock metadata has a 12sp floor and wraps instead of shrinking. -->
+        <item name="android:textSize">12sp</item>
+        <item name="android:letterSpacing">0.04</item>
+        <item name="iconGravity">top</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <!-- DEPRECATED for workspace tool rows: use SwEditorToolRail (C2). This style survives for
+         legacy destination docks until their lane migrates; it no longer sets 12sp one-line
+         labels that ellipsize ("Compres/s"), and its cell geometry matches the rail. -->
+    <style name="Widget.ScanWhirl.Button.DockItem" parent="Widget.Material3.Button.TextButton">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:minHeight">@dimen/sw_rail_cell_min_h</item>
+        <item name="android:minWidth">@dimen/sw_rail_cell_min_w</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">@dimen/sw_rail_pad</item>
+        <item name="android:paddingRight">@dimen/sw_rail_pad</item>
+        <item name="android:paddingTop">@dimen/sw_rail_pad</item>
+        <item name="android:paddingBottom">@dimen/sw_rail_pad</item>
+        <item name="android:textSize">@dimen/sw_text_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:textColor">@color/tok_text_2</item>
+        <item name="iconTint">@color/tok_text_2</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">24dp</item>
+        <item name="cornerRadius">@dimen/sw_radius_control</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <!-- v2 UI: 08_text_ocr — Manrope title and subtitle on the v2 top bar. -->
+    <style name="TextAppearance.ScanWhirl.ToolbarTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.ScanWhirl.ToolbarSubtitle" parent="TextAppearance.Material3.TitleSmall">
+        <item name="android:fontFamily">@font/manrope</item>
+    </style>
+
+    <!-- FAB Styles -->
+    <style name="Widget.ScanWhirl.Fab.Orbital" parent="Widget.Material3.FloatingActionButton.Surface">
+        <item name="backgroundTint">@color/glass_surface_raised</item>
+        <item name="tint">@color/cyan_primary</item>
+        <item name="elevation">0dp</item>
+        <item name="hoveredFocusedTranslationZ">0dp</item>
+        <item name="pressedTranslationZ">0dp</item>
+    </style>
+
+    <!-- Card Styles -->
+    <style name="Widget.ScanWhirl.Card" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">@color/tok_surface</item>
+        <item name="strokeColor">@color/tok_line</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cardCornerRadius">@dimen/sw_radius_card</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <!-- Switch Style -->
+    <style name="Widget.ScanWhirl.Switch" parent="Widget.Material3.CompoundButton.MaterialSwitch">
+        <item name="thumbTint">@color/sel_switch_thumb</item>
+        <item name="trackTint">@color/sel_switch_track</item>
+        <!-- A visible hairline outline keeps the OFF thumb distinct on the track. -->
+        <item name="strokeColor">@color/tok_boundary</item>
+        <item name="strokeWidth">1dp</item>
+    </style>
+
+    <!-- Popup Menu Styles -->
+    <style name="Widget.ScanWhirl.PopupMenu" parent="Widget.Material3.PopupMenu">
+        <item name="android:popupBackground">@color/tok_surface</item>
+        <item name="android:popupElevation">12dp</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.PopupMenu.Overflow" parent="Widget.Material3.PopupMenu.Overflow">
+        <item name="android:popupBackground">@color/tok_surface</item>
+        <item name="android:popupElevation">12dp</item>
+    </style>
+
+    <!-- M4 (device sweep 2026-11-19): the framework overflow button measures 40x48dp on the test
+         phone. A 48dp minimum square is the accessibility target; applied only where the overlay
+         below is used, so no other toolbar's spacing changes. -->
+    <style name="Widget.ScanWhirl.ActionButton.Overflow" parent="Widget.AppCompat.ActionButton.Overflow">
+        <item name="android:minWidth">48dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:paddingLeft">12dp</item>
+        <item name="android:paddingRight">12dp</item>
+    </style>
+
+    <style name="ThemeOverlay.ScanWhirl.Overflow48" parent="">
+        <item name="actionOverflowButtonStyle">@style/Widget.ScanWhirl.ActionButton.Overflow</item>
+    </style>
+
+    <!-- test26 T3.4 / C5: choice chip. >=48dp target, 12dp radius, 14sp/600, and an ON state
+         that is unmistakable: accent-soft fill, accent 1dp stroke, a visible check and primary
+         ink. A checked chip never relies on a faint fill or a cyan label alone. -->
+    <style name="Widget.ScanWhirl.Chip" parent="Widget.Material3.Chip.Filter">
+        <item name="chipMinHeight">@dimen/sw_touch_min</item>
+        <item name="chipCornerRadius">@dimen/sw_radius_control</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipBackgroundColor">@color/sel_chip_choice_bg</item>
+        <item name="chipStrokeColor">@color/sel_chip_choice_stroke</item>
+        <item name="android:textColor">@color/sel_chip_choice_text</item>
+        <item name="android:textSize">@dimen/sw_text_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:checkable">true</item>
+        <item name="checkedIconVisible">true</item>
+        <item name="checkedIconTint">@color/tok_accent</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:ellipsize">end</item>
+    </style>
+
+    <!-- Applies Widget.ScanWhirl.Chip to chips created through this context
+         ONLY. The resize dialog and page viewer style their chips inline, so
+         setting chipStyle on the app theme would restyle screens this phase
+         must not touch. -->
+    <style name="ThemeOverlay.ScanWhirl.ChipRail" parent="">
+        <item name="chipStyle">@style/Widget.ScanWhirl.Chip</item>
+    </style>
+    <!-- Review slice 1: labelled photo-editor tools (icon over label, one row, no ellipsis).
+         C2 cell geometry: >=56x64, 8dp inside, 24dp glyph, 14sp/600, 12dp face. -->
+    <style name="Widget.ScanWhirl.Button.ReviewTool" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">@dimen/sw_rail_cell_min_h</item>
+        <item name="android:minWidth">@dimen/sw_rail_cell_min_w</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:ellipsize">none</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:paddingLeft">@dimen/sw_rail_pad</item>
+        <item name="android:paddingRight">@dimen/sw_rail_pad</item>
+        <item name="android:paddingTop">@dimen/sw_rail_pad</item>
+        <item name="android:paddingBottom">@dimen/sw_rail_pad</item>
+        <item name="android:textSize">@dimen/sw_text_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:fontFamily">@font/manrope</item>
+        <item name="android:textColor">@color/rv_tool_text</item>
+        <item name="iconTint">@color/rv_tool_text</item>
+        <item name="iconGravity">textTop</item>
+        <item name="iconPadding">4dp</item>
+        <item name="iconSize">@dimen/sw_rail_glyph</item>
+        <item name="cornerRadius">@dimen/sw_radius_control</item>
+        <item name="rippleColor">@color/rv_accent_fill</item>
+        <item name="android:stateListAnimator">@animator/sw_press</item>
+    </style>
+
+    <style name="Widget.ScanWhirl.Button.ReviewTool.Danger">
+        <item name="android:textColor">@color/rv_tool_danger</item>
+        <item name="iconTint">@color/rv_tool_danger</item>
+    </style>
+
+    <!-- Ink means commit: the one Save action. C1 shares Primary's geometry, type and selector. -->
+    <style name="Widget.ScanWhirl.Button.Commit" parent="Widget.ScanWhirl.Button.Primary" />
+
+    <!-- Focus / Arrange segmented switch: C5 selected segment. -->
+    <style name="Widget.ScanWhirl.Button.ModeToggle" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="backgroundTint">@color/rv_toggle_bg</item>
+        <item name="android:textColor">@color/rv_toggle_text</item>
+        <item name="iconTint">@color/rv_toggle_text</item>
+        <item name="strokeColor">@color/rv_toggle_stroke</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="iconSize">20dp</item>
+        <item name="iconPadding">6dp</item>
+        <item name="android:textSize">@dimen/sw_text_label</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:minHeight">@dimen/sw_touch_min</item>
+        <item name="android:minWidth">0dp</item>
+        <item name="android:paddingLeft">@dimen/sw_space_3</item>
+        <item name="android:paddingRight">@dimen/sw_space_3</item>
+        <item name="android:paddingTop">@dimen/sw_space_2</item>
+        <item name="android:paddingBottom">@dimen/sw_space_2</item>
+        <item name="android:insetTop">0dp</item>
+        <item name="android:insetBottom">0dp</item>
+        <item name="android:letterSpacing">0</item>
+        <item name="android:checkable">true</item>
+        <item name="cornerRadius">10dp</item>
+    </style>
+    <!-- Home slice 2: paper thumbnail = 3dp corners with the folded (cut) top-right
+         corner every ScanWhirl page glyph shares. -->
+    <style name="ShapeAppearance.ScanWhirl.Paper" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">3dp</item>
+        <item name="cornerFamilyTopRight">cut</item>
+        <item name="cornerSizeTopRight">9dp</item>
+    </style>
+
+    <!-- Home slice 2 / C5: filter chips are 12dp-radius tabs, not pills; the checked state is
+         the shared accent-soft + accent boundary grammar. Category tints may still be applied
+         in code, but ON is never a faint tonal wash alone. -->
+    <style name="Widget.ScanWhirl.Chip.Home" parent="Widget.ScanWhirl.Chip">
+        <item name="chipMinHeight">@dimen/sw_touch_min</item>
+        <item name="chipCornerRadius">@dimen/sw_radius_control</item>
+        <item name="chipStrokeWidth">1dp</item>
+        <item name="chipBackgroundColor">@color/sel_chip_choice_bg</item>
+        <item name="chipStrokeColor">@color/sel_chip_choice_stroke</item>
+        <item name="android:textColor">@color/sel_chip_choice_text</item>
+        <item name="android:textSize">@dimen/sw_text_label</item>
+        <item name="chipIconSize">8dp</item>
+        <item name="iconStartPadding">4dp</item>
+        <item name="textStartPadding">6dp</item>
+    </style>
+
+    <style name="ThemeOverlay.ScanWhirl.HomeChipRail" parent="">
+        <item name="chipStyle">@style/Widget.ScanWhirl.Chip.Home</item>
+    </style>
+
+    <!-- Home dock side actions (Tools / Import): glyph over a visible label. -->
+    <style name="Widget.ScanWhirl.HomeDockLabel" parent="">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:textColor">@color/rv_ink</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>

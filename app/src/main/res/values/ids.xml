@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- test26 T3.6: Tools-sheet tile ids. The tiles are inflated from
+         view_tool_tile.xml into sheet_tools.xml's two rows in code, so the
+         ids are declared here rather than on any layout element. -->
+    <item name="tile_merge" type="id" />
+    <item name="tile_compress" type="id" />
+    <item name="tile_resize" type="id" />
+    <item name="tile_ocr" type="id" />
+    <item name="tile_lock" type="id" />
+    <item name="tile_vault" type="id" />
+    <!-- test26 T4.4: the Tools sheet's 9th tile (Quick sort). -->
+    <item name="tile_quick_sort" type="id" />
+    <!-- test26 T4.8: the delete dialog's "also delete exported copies" row
+         (built in code, so the id is declared here). -->
+    <item name="deleteCopiesBox" type="id" />
+    <item name="deleteCopiesNote" type="id" />
+    <!-- M07: TalkBack custom actions on a Trash row. -->
+    <item name="a11y_trash_restore" type="id" />
+    <item name="a11y_trash_delete" type="id" />
+    <item name="proDossierStatus" type="id" />
+</resources>

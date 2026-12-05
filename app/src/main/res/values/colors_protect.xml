@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- L3 v2 Protect PDF tokens (70_APP_DESIGN.md A2). Semantic roles, not a second palette. -->
+<resources>
+    <color name="protect_ok">@color/tok_ok</color>
+    <color name="protect_warn">@color/tok_warn</color>
+    <color name="protect_info_fill">@color/tok_accent_soft</color>
+    <color name="protect_hair">@color/tok_accent_line</color>
+    <color name="protect_field_line">@color/tok_line</color>
+    <color name="protect_meter_off">@color/tok_surface_3</color>
+    <color name="protect_gold_soft">@color/tok_pro_soft</color>
+    <color name="protect_gold_hair">@color/tok_pro</color>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- L3 v2 "Book pages" tool. -->
+    <string name="book_gutter_horizontal">पन्ने सीधे कर दिए जाएँगे।</string>
+    <string name="book_scanner_fallback">स्कैनर उपलब्ध नहीं है। इसके बजाय फ़ोटो चुनें।</string>
+    <string name="book_failed">फ़ोटो के पन्ने अलग नहीं किए जा सके: %1$s</string>
+</resources>

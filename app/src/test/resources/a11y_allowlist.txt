@@ -1,0 +1,13 @@
+# Accessibility audit allow-list.
+#
+# One exception per line:  screen|rule|key|reason
+#   screen  the audit screen name, or * for every screen
+#   rule    label | touch | contrast | clip | image | focus
+#   key     the view id, or the text prefix when the view has no id
+#   reason  short justification; name the owning lane and the dispatched finding
+#
+# This file must stay narrow. Fixing a finding means deleting its line.
+# Findings for other lanes are listed in docs/audit/2026-11-15/ACCESSIBILITY.md.
+
+*|clip|swDocMeta|uihome: the library row meta is ONE line by the lead's 2026-11-18 order (row height) and ellipsizes at 200% font; the full text stays in the TextView for TalkBack
+
