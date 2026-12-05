@@ -73,12 +73,14 @@ android {
         // -PdemoBuild (with -PtestBuild): a clean third copy, "ScanWhirl", for store screenshots
         // (com.scanwhirl.app.demo) so the QA library and the Play app are never touched.
         applicationId = when {
+            project.hasProperty("v3test") -> "com.scanwhirl.app.v3test"
             project.hasProperty("demoBuild") -> "com.scanwhirl.app.demo"
             project.hasProperty("testBuild") -> "com.scanwhirl.app.test"
             else -> "com.scanwhirl.app"
         }
         manifestPlaceholders["appLabel"] =
-            if (project.hasProperty("testBuild") && !project.hasProperty("demoBuild")) "ScanWhirl Test" else "ScanWhirl"
+            if (project.hasProperty("v3test")) "ScanWhirl Look"
+            else if (project.hasProperty("testBuild") && !project.hasProperty("demoBuild")) "ScanWhirl Test" else "ScanWhirl"
         minSdk = 24
         targetSdk = 36
         versionCode = 26113002
