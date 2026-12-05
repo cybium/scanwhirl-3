@@ -5,30 +5,33 @@
   "device": { "size": "1080x2460", "density": 480, "width_dp": 360, "api": 34, "font_scales": ["1.0", "2.0"], "note": "Measured on the owner phone (Infinix X6711, Android 14): 1080x2460 at 480 dpi = 360 x 820 dp. CI must run on exactly this; a run on anything else FAILS. 2.0 is the largest system font scale; the phone may offer less, so 2.0 is the stricter test" },
   "min_overlap_px": 4,
   "min_target_dp": 48,
-  "locked_paths": ["gate/", ".github/", "docs/", "tools/", ".opencode/", "work/", "app/build.gradle", "build.gradle", "settings.gradle", "gradle.properties"],
+  "locked_paths": ["gate/", "app/src/main/java/org/scanwhirl/app/ui/theme/", "app/src/debug/java/org/scanwhirl/app/ui/theme/", "app/src/main/res/drawable/ic_", "app/src/main/res/values/tokens", "app/src/main/res/values-night/tokens", "app/src/main/res/drawable/ic_launcher", ".github/", "docs/", "tools/", ".opencode/", "work/", "app/build.gradle", "build.gradle", "settings.gradle", "gradle.properties"],
   "watch_paths": ["app/src/main/AndroidManifest.xml", "app/src/debug/AndroidManifest.xml", "app/proguard-rules.pro", "app/lint.xml", "gradle/", ".gitignore", "local.properties", "app/*.jks", "app/*.keystore", "app/src/debug/"],
   "watch_new_file_globs": ["*Tokens*", "*.jks", "*.keystore", "*.pem", "*.p12", "*.pfx"],
   "lead_tag": "[lead]",
   "required_checks": {
     "controls": ["ctl-static", "ctl-dump", "ctl-probe-logic", "ctl-premerge", "ctl-apk", "ctl-workflow", "ctl-mutation", "ctl-probe-main-1.0", "ctl-probe-main-2.0", "ctl-probe-offscreen-1.0", "ctl-probe-scroll-1.0", "ctl-probe-dialog-1.0", "ctl-dump-device-1.0", "ctl-dump-device-2.0", "ctl-probe-wired",
-                 "ctl-device-logic", "ctl-device-match", "ctl-overlap-logic", "ctl-c48-logic", "ctl-screens", "ctl-probe-overlap-1.0", "ctl-probe-overlap-2.0"],
+                 "ctl-device-logic", "ctl-device-match", "ctl-overlap-logic", "ctl-c48-logic", "ctl-screens", "ctl-probe-overlap-1.0", "ctl-probe-overlap-2.0", "ctl-swap-logic", "ctl-swap-device", "ctl-merge-logic"],
     "app": ["app-static", "app-premerge", "app-apk-permissions", "app-apk-probe-release-absent", "app-apk-probe-debug-present", "app-probe-wired", "app-dump-1.0", "app-dump-2.0", "app-probe-1.0", "app-probe-2.0",
-            "app-device-match", "app-screens-listed", "app-screens-apk", "app-screens-opened-1.0", "app-screens-opened-2.0", "app-overlap-1.0", "app-overlap-2.0", "app-c48-1.0", "app-c48-2.0"],
+            "app-device-match", "app-screens-listed", "app-screens-apk", "app-screens-opened-1.0", "app-screens-opened-2.0", "app-overlap-1.0", "app-overlap-2.0", "app-c48-1.0", "app-c48-2.0", "app-swap-colours"],
     "report_only": []
   },
   "extensions": [".java", ".kt", ".xml"],
   "token_files": [
     "app/src/*Tokens.java",
     "app/src/*Tokens.kt",
-    "app/src/*/res/values/tokens*.xml"
+    "app/src/*/res/values/tokens*.xml",
+    "app/src/*/res/values-night/tokens*.xml"
   ],
   "allowed_sp": [11, 12, 14, 15, 18, 20, 24],
-  "allowed_dp": [0, 1, 1.75, 2, 4, 8, 12, 16, 24, 32, 48, 56, 64, 72, 96],
+  "allowed_dp": [0, 1, 1.75, 2, 4, 8, 12, 16, 24, 32, 48, 56, 64, 72, 96, 108, 144, 288],
   "palette_rgb": [
     "E6F3F6", "F5FBFC", "DAEDF0", "E0F1F3", "F3FAFB", "E1F3F4", "112F3B", "385966", "006170", "CDE7EB", "FFFFFF", "648C94", "739CA4", "25332F", "A22B24", "F5FAF8",
     "0B171E", "13242D", "1B303A", "142B35", "122831", "103B48", "F1F8F8", "A9C0C5", "60E2EE", "102E38", "092A31", "476B76", "5B7C86", "0B1720", "FFB4AB", "EBF4F5",
     "F6EDDF", "FFF9EC", "EFE1C1", "F7E9CB", "FFF6E4", "F8ECCF", "30251A", "5E4C35", "77521B", "ECD9AE", "36240E", "F5DDA3", "DABA72", "B09562", "957D53", "FFFBF0",
     "10100F", "1A1916", "27231B", "29241B", "252016", "393021", "FAF4E6", "C9BAA2", "EFCD86", "3D3020", "2A1B08", "FCE9B1", "CF9A55", "8C734D", "F8EDD6",
+    "0D2226", "0E1417", "171E22", "15393F", "161E21", "232C30", "0B383E", "09626A", "161D20", "123A3E", "A3ADB5", "00D7E6", "2EECF8", "01CCDA", "F2F8F8", "CFDDDF", "E4EEEE", "718B90", "C8E9EC", "006770", "F7FCFC", "8CB1B5", "13292D", "455F65", "081517",
+    "006B3C", "0077FF", "0099FF", "00CC66", "00FFA0", "00FFE0", "2B2B7A", "2D2DFF", "3A0057", "6A00A8", "8A0000", "8A00FF", "A060FF", "B5F000", "E6007A", "FF00FF", "FF2D2D", "FF4DA6", "FF7A00", "FF8A00", "FFB300", "FFD0F0", "FFE600", "FFFF66",
     "000000"
   ]
 }

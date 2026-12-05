@@ -5,7 +5,9 @@
     {"prefix": "CTL-FIXED", "kinds_include": ["taller-than-box"]},
     {"prefix": "CTL-ELLIPSIS", "kinds_include": ["ellipsized"]},
     {"prefix": "CTL-PARENT-CUT", "kinds_any_prefix": ["cut-by-parent"]},
-    {"prefix": "CTL-SCALE13", "typescale_violation": true}
+    {"prefix": "CTL-SCALE13", "typescale_violation": true},
+    {"prefix": "CTL-SPLIT-BAD", "kinds_include": ["word-split"]},
+    {"prefix": "CTL-SPLIT-OK", "kinds": []}
   ],
   "offscreen": [
     {"prefix": "CTL-OFFSCREEN-TOP", "kinds": []},
@@ -24,7 +26,8 @@
     "must_find": [
       {"kind": "clickable-clickable", "a": "CTL-OV-BTN-A", "b": "CTL-OV-BTN-B"},
       {"kind": "text-text", "a": "CTL-OV-TEXT-A", "b": "CTL-OV-TEXT-B"},
-      {"kind": "clickable-text", "a": "CTL-OV-OVER", "b": "CTL-OV-UNDER"}
+      {"kind": "clickable-text", "a": "CTL-OV-OVER", "b": "CTL-OV-UNDER"},
+      {"kind": "clickable-clickable", "a": "CTL-OV-FBTN-A", "b": "CTL-OV-FBTN-B"}
     ],
     "must_not_mention": ["CTL-OV-GOOD"]
   }

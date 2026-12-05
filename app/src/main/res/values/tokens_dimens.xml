@@ -1,0 +1,5 @@
+<resources>
+    <!-- LEAD-OWNED DATA (locked path): sizes that XML files need, so no XML file has a dp number of its own. -->
+    <dimen name="dp_icon">24dp</dimen>
+    <dimen name="dp_icon_adaptive">108dp</dimen>
+</resources>

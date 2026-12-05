@@ -62,6 +62,27 @@ public class ControlOverlapActivity extends Activity {
         card.addView(button("CTL-OV-GOOD-INNER", 160, 48, 0), new LinearLayout.LayoutParams(Ui.dp(this, 160), Ui.dp(this, 48)));
         col.addView(card, Ui.wrap());
 
+        // GOOD 4: a floating overlay (tagged "overlay", like a snackbar) lying over a button that is not part of it: allowed by design.
+        FrameLayout stage = new FrameLayout(this);
+        stage.addView(button("CTL-OV-GOOD-BEHIND", 160, 56, 0), new FrameLayout.LayoutParams(Ui.dp(this, 160), Ui.dp(this, 56)));
+        LinearLayout floating = new LinearLayout(this);
+        floating.setTag("overlay");
+        floating.setBackgroundColor(0xFFDDEEFF);
+        floating.addView(Ui.text(this, "CTL-OV-GOOD-FLOAT floating message", 14), new LinearLayout.LayoutParams(0, -2, 1));
+        FrameLayout.LayoutParams fl = new FrameLayout.LayoutParams(-1, Ui.dp(this, 56));
+        fl.leftMargin = Ui.dp(this, 40);
+        stage.addView(floating, fl);
+        col.addView(stage, Ui.fixed(this, 0, 56));
+
+        // BAD 4: inside one floating overlay, two buttons on the same pixels: still reported (the exemption is only between overlay and page).
+        FrameLayout tray = new FrameLayout(this);
+        tray.setTag("overlay");
+        tray.addView(button("CTL-OV-FBTN-A", 160, 56, 0), new FrameLayout.LayoutParams(Ui.dp(this, 160), Ui.dp(this, 56)));
+        FrameLayout.LayoutParams t2 = new FrameLayout.LayoutParams(Ui.dp(this, 160), Ui.dp(this, 56));
+        t2.leftMargin = Ui.dp(this, 100);
+        tray.addView(button("CTL-OV-FBTN-B", 160, 56, 0), t2);
+        col.addView(tray, Ui.fixed(this, 0, 56));
+
         setContentView(col);
     }
 

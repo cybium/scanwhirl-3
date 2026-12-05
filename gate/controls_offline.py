@@ -89,6 +89,23 @@ def dump_controls(min_dp=dump_check.MIN_DP):
     n, bad = dump_check.small_targets(rd("small_target.xml"), dpi, "fx.app", min_dp, probe_clickables=[dict(desc="small", w_dp=200.0, h_dp=60.0, nested=False)])
     if len(bad) != 1:
         problems.append("a short node that is NOT at a scroll edge was cleared by a probe list")
+    # only the sheet that shows nothing but a picture may have no button; every other screen with no clickable node is "not captured"
+    if dump_check.NO_BUTTONS_OK() != {"dialog_compare_full"}:
+        problems.append(f"the no-button exemption covers {sorted(dump_check.NO_BUTTONS_OK())}, expected exactly dialog_compare_full")
+    # an empty text field is listed in the dump by its hint: matched through the probe's hint, still judged by the true size
+    edge = ('<hierarchy><node class="android.widget.ScrollView" package="fx.app" scrollable="true" clickable="false" bounds="[0,0][1080,2460]">'
+            '<node class="android.widget.EditText" package="fx.app" text="e.g. 500" clickable="true" scrollable="false" bounds="[96,2411][984,2460]"/></node></hierarchy>')
+    field = lambda h, hint="e.g. 500": [dict(desc="", text="", hint=hint, w_dp=296.0, h_dp=h, nested=False)]
+    cleared = []
+    n, bad = dump_check.small_targets(edge, dpi, "fx.app", min_dp, probe_clickables=field(48.0), cleared=cleared)
+    if bad or len(cleared) != 1:
+        problems.append(f"an empty 48 dp text field cut by the screen edge was not cleared through its hint: bad={bad} cleared={cleared}")
+    n, bad = dump_check.small_targets(edge, dpi, "fx.app", min_dp, probe_clickables=field(40.0))
+    if len(bad) != 1:
+        problems.append("a really small (40 dp) text field at an edge was waved through by its hint")
+    n, bad = dump_check.small_targets(edge, dpi, "fx.app", min_dp, probe_clickables=field(48.0, hint="other"))
+    if len(bad) != 1:
+        problems.append("a text field was cleared by a probe entry with a different hint")
     return problems
 
 
@@ -113,7 +130,7 @@ def workflow_problems(text):
         if "continue-on-error" in s:
             problems.append("a verdict step has continue-on-error")
     for need in ("gate/controls_offline.py", "gate/forbidden.py --record app-static", "gate/premerge.py range", "gate/apk_check.py perms",
-                 "gate/device_run.py control", "gate/device_run.py app", "tools/probe.init.gradle",
+                 "gate/device_run.py control", "gate/device_run.py app", "gate/merge_status.py", "tools/probe.init.gradle",
                  "gate/screens_check.py static", "gate/screens_check.py apk", "api-level: 34", "gate/ci_avd.py"):
         if need not in text:
             problems.append(f"workflow no longer runs: {need}")
@@ -212,6 +229,12 @@ def main():
     results.append(common.record("ctl-c48-logic", not p, "all-clickables 48 dp logic finds the small and below-the-fold targets and lists nested ones" if not p else "; ".join(p)))
     p = screens_check.selftest()
     results.append(common.record("ctl-screens", not p, "unlisted Activity, unlisted alias and uncounted dialog caught; the control app's deliberately unlisted Activity is reported; clean case silent" if not p else "; ".join(p)))
+    import merge_status
+    p = merge_status.selftest()
+    results.append(common.record("ctl-merge-logic", not p, "a FAIL in any parallel job wins, a missing job leaves its checks missing (FAIL), unreadable files fail" if not p else "; ".join(p)))
+    import swap_check
+    p = swap_check.selftest()
+    results.append(common.record("ctl-swap-logic", not p, "pixel counting and the verdict catch a leftover old colour, a missing loud look, a wrong-size or missing screenshot" if not p else "; ".join(p)))
     p = premerge.selftest()
     results.append(common.record("ctl-premerge", not p, "locked-path changes caught (gate, workflow, docs, tools, .opencode, 3 gradle files), tagged and plain pass" if not p else "; ".join(p)))
     p = apk_check.selftest()

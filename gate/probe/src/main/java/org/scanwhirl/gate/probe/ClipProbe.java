@@ -163,6 +163,8 @@ final class ClipProbe {
         if (v instanceof TextView && ((TextView) v).getText() != null) {
             String s = ((TextView) v).getText().toString();
             o.put("text", s.length() > 40 ? s.substring(0, 40) : s);
+            CharSequence hint = ((TextView) v).getHint();  // the uiautomator dump shows the hint as the text of an empty field
+            if (hint != null) o.put("hint", hint.toString().length() > 40 ? hint.toString().substring(0, 40) : hint.toString());
         }
         o.put("w_dp", Math.round(v.getWidth() / density * 10f) / 10f);
         o.put("h_dp", Math.round(v.getHeight() / density * 10f) / 10f);
@@ -267,6 +269,9 @@ final class ClipProbe {
                 if (a.touch && coversMostOfWindow(a, windowArea) || b.touch && coversMostOfWindow(b, windowArea)) {
                     continue; // a full-window scrim is meant to lie over everything
                 }
+                if (inOverlay(a.view) != inOverlay(b.view)) {
+                    continue; // a floating overlay (a snackbar, tagged "overlay") lies over the page by design; things INSIDE one overlay are still compared with each other
+                }
                 Rect hit = firstOverlap(a, b);
                 if (hit == null || out.length() >= 60) {
                     continue;
@@ -284,6 +289,19 @@ final class ClipProbe {
                 out.put(o);
             }
         }
+    }
+
+    /** A view that is, or sits inside, a floating overlay: the app tags the overlay view with the tag "overlay". */
+    private static boolean inOverlay(View v) {
+        View cur = v;
+        while (cur != null) {
+            if ("overlay".equals(cur.getTag())) {
+                return true;
+            }
+            android.view.ViewParent p = cur.getParent();
+            cur = p instanceof View ? (View) p : null;
+        }
+        return false;
     }
 
     private static boolean coversMostOfWindow(Item it, int windowArea) {
@@ -377,6 +395,19 @@ final class ClipProbe {
         String cut = cutByAncestor(tv);
         if (cut != null) {
             kinds.put(cut);
+        }
+        // a word broken in the middle because its box is too narrow ("Librar" / "y"): the text is all there, but it reads as a bug
+        CharSequence all = tv.getText();
+        for (int i = 0; i < lines - 1; i++) {
+            int end = layout.getLineEnd(i);
+            if (end > 0 && end < all.length()) {
+                char before = all.charAt(end - 1);
+                char after = all.charAt(end);
+                if (!Character.isWhitespace(before) && !Character.isWhitespace(after) && "-\u2010\u2011\u2012\u2013\u2014/".indexOf(before) < 0) {
+                    kinds.put("word-split");
+                    break;
+                }
+            }
         }
         // numbers behind the decision, so a finding (or a false alarm) can be explained from the JSON alone
         float maxWidth = 0f;

@@ -1,0 +1,120 @@
+<resources>
+    <string name="app_name_brand">ScanWhirl</string>
+
+    <!-- Library -->
+    <string name="search_documents">Search documents</string>
+    <string name="import_pdf">Import PDF</string>
+    <string name="photos_to_pdf">Photos to PDF</string>
+    <string name="recent">Recent</string>
+    <plurals name="pdf_count">
+        <item quantity="one">%1$d PDF</item>
+        <item quantity="other">%1$d PDFs</item>
+    </plurals>
+    <string name="document_meta_date">%1$s ·&#160;%2$s</string>
+    <string name="showing_newest_60">Showing the newest 60. Search to find older files.</string>
+    <string name="start_with_scan">Start with a scan</string>
+    <string name="empty_library_hint">Use Scan below, or import a PDF you already have.</string>
+    <string name="no_matching_documents">No matching documents</string>
+    <string name="empty_search_hint">Try a different name.</string>
+    <string name="library">Library</string>
+    <string name="tools">Tools</string>
+
+    <!-- Theme and shared descriptions -->
+    <string name="switch_to_light_theme">Switch to light theme</string>
+    <string name="switch_to_dark_theme">Switch to dark theme</string>
+    <string name="more_actions">More actions</string>
+    <string name="scan">Scan</string>
+
+    <!-- Tools -->
+    <string name="compress_a_pdf">Compress a PDF</string>
+    <string name="compress_a_pdf_subtitle">Make a smaller copy for an upload or email.</string>
+    <string name="photos_to_pdf_subtitle">Combine selected photos into one PDF.</string>
+    <string name="scan_a_page">Scan a page</string>
+    <string name="scan_a_page_subtitle">Photograph a page and save it to your Library.</string>
+    <string name="import_a_pdf">Import a PDF</string>
+    <string name="import_a_pdf_subtitle">Keep an existing PDF intact.</string>
+
+    <!-- Detail -->
+    <string name="document_meta_library">%1$s ·&#160;In your Library</string>
+    <string name="opening_page">Opening page…</string>
+    <string name="pdf_page_preview">PDF page preview</string>
+    <string name="pdf_page_description">PDF page %1$d of %2$d</string>
+    <string name="page_index">%1$d / %2$d</string>
+    <string name="previous_page">Previous page</string>
+    <string name="next_page">Next page</string>
+    <string name="preview_unavailable">This PDF could not be previewed. The original is unchanged.</string>
+    <string name="save_a_copy">Save a copy</string>
+    <string name="share_pdf">Share PDF</string>
+
+    <!-- Compress -->
+    <string name="compress_pdf_title">Compress PDF</string>
+    <string name="original_meta">Original ·&#160;%1$s</string>
+    <string name="target_size_kb">Target size (KB)</string>
+    <string name="target_hint">e.g. 500</string>
+    <string name="target_description">Target size in kilobytes</string>
+    <string name="compress_note">The copy is image-only. Searchable text, links and forms aren’t carried over. Check readability before keeping it.</string>
+    <string name="error_enter_whole_number">Enter a whole number from 1 to 150,000.</string>
+    <string name="error_original_fits">Your original already fits this target.</string>
+    <string name="next">Next</string>
+
+    <!-- Result -->
+    <string name="saved_to_library">Saved to Library</string>
+    <string name="target_reached">Target reached</string>
+    <string name="above_target">Above target</string>
+    <string name="no_smaller_copy">No smaller copy</string>
+    <string name="result_note_saved">Original kept.</string>
+    <string name="result_note_smaller">Compare previews before saving.</string>
+    <string name="result_note_not_smaller">The original is still the smaller or equal option.</string>
+    <string name="result_sizes">%1$s →&#160;%2$s</string>
+    <string name="result_target">Target %1$s</string>
+    <string name="result_target_over">Target %1$s ·&#160;%2$s over</string>
+    <string name="not_saved_yet">Not saved yet</string>
+    <string name="compare_page_1">Compare page 1</string>
+    <string name="compare_original">Original</string>
+    <string name="compare_smaller_copy">Smaller copy</string>
+    <string name="tap_page_inspect">Tap a page to inspect it at full size.</string>
+    <string name="keep_this_copy">Keep this copy</string>
+    <string name="try_another_size">Try another size</string>
+    <string name="back_to_settings">Back to settings</string>
+    <string name="open_pdf">Open PDF</string>
+    <string name="page_sheet_title">%1$s ·&#160;Page 1</string>
+    <string name="compressed_file_name">%1$s (compressed)</string>
+
+    <!-- Sheets and dialogs -->
+    <string name="document_actions">Document actions</string>
+    <string name="delete_from_library">Delete from Library</string>
+    <string name="delete_pdf_title">Delete this PDF?</string>
+    <string name="delete_pdf_message">This removes the Library copy. Copies saved elsewhere are not affected.</string>
+    <string name="keep_file">Keep file</string>
+    <string name="delete">Delete</string>
+    <string name="cannot_delete_pdf_title">Couldn’t delete PDF</string>
+    <string name="cannot_delete_pdf_message">The file has not changed.</string>
+    <string name="got_it">Got it</string>
+    <string name="choose_a_pdf">Choose a PDF</string>
+    <string name="add_pdf_first_title">Add a PDF first</string>
+    <string name="add_pdf_first_message">Import one from your phone, then return to Compress.</string>
+
+    <!-- Messages -->
+    <string name="camera_not_available_title">Camera not available</string>
+    <string name="camera_not_available_message">Use Photos to PDF to choose an existing image.</string>
+    <string name="file_picker_not_available_title">File picker not available</string>
+    <string name="file_picker_not_available_message">This phone doesn’t have an app for that action.</string>
+    <string name="no_photo_saved_title">No photo saved</string>
+    <string name="no_photo_saved_message">Try the camera again.</string>
+    <string name="file_too_large_title">File is too large</string>
+    <string name="file_too_large_message">Try a PDF under 150 MB or work with up to 50 pages at a time.</string>
+    <string name="cannot_read_pdf_title">Couldn’t read this PDF</string>
+    <string name="cannot_read_pdf_message">It may be locked or damaged. Your original is unchanged.</string>
+    <string name="cannot_finish_title">Couldn’t finish</string>
+    <string name="cannot_finish_message">Check the file and available space, then try again. Your original is unchanged.</string>
+    <string name="pdf_saved_snack">PDF saved to the selected location</string>
+    <string name="scan_page_clip_label">ScanWhirl page</string>
+
+    <!-- Progress -->
+    <string name="progress_making_copy">Making a smaller copy…</string>
+    <string name="stop">Stop</string>
+    <string name="stopping_after_page">Stopping after this page…</string>
+    <string name="saving_a_copy">Saving a copy…</string>
+    <string name="creating_a_pdf">Creating a PDF…</string>
+    <string name="importing_pdf">Importing PDF…</string>
+</resources>

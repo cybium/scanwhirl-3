@@ -65,7 +65,7 @@ def small_targets(xml_text, density, package=None, min_dp=MIN_DP, probe_clickabl
         cut_v = h < min_px and w >= min_px and any(t == s[1] or b == s[3] for s in scrolls)
         cut_h = w < min_px and h >= min_px and any(l == s[0] or r == s[2] for s in scrolls)
         if (cut_v or cut_h) and probe_clickables is not None:
-            true = [c for c in probe_clickables if not c.get("nested") and label and label in ((c.get("desc") or ""), (c.get("text") or ""))]
+            true = [c for c in probe_clickables if not c.get("nested") and label and label in ((c.get("desc") or ""), (c.get("text") or ""), (c.get("hint") or ""))]
             if true and all(c["w_dp"] >= min_dp - 0.34 and c["h_dp"] >= min_dp - 0.34 for c in true):
                 if cleared is not None:
                     cleared.append(dict(entry, true=f"{true[0]['w_dp']}x{true[0]['h_dp']}"))
@@ -73,6 +73,17 @@ def small_targets(xml_text, density, package=None, min_dp=MIN_DP, probe_clickabl
             entry["why"] = "cut by a scrolling area and the probe does not confirm the full size"
         bad.append(entry)
     return n, bad
+
+def NO_BUTTONS_OK():
+    """Screens the registry says have no button on purpose (a sheet that only shows a picture closes by tapping outside or Back)."""
+    from screens_check import screens as load
+    ok = set()
+    for c in load()["app"]["chains"]:
+        for s in c["screens"]:
+            if s.get("no_buttons_by_design"):
+                ok.add(s["id"])
+    return ok
+
 
 def screens(a):
     """Every probed screen of the app (gate/screens.json) at one font scale. A screen with no dump counts as FAIL."""
@@ -92,7 +103,7 @@ def screens(a):
             bad.append(f"{sid}: no readable dump ({e.__class__.__name__})")
             continue
         total += n
-        if n == 0:
+        if n == 0 and sid not in NO_BUTTONS_OK():
             bad.append(f"{sid}: dump has no clickable node")
         for b in small:
             who = b["id"] or b["desc"] or b["text"]
