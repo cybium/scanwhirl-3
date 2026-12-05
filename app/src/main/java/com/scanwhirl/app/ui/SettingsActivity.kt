@@ -76,6 +76,9 @@ class SettingsActivity : BaseActivity() {
         binding.rowFont.setOnClickListener { chooseFont() }
         // Lane Z rows: text size, storage, and permission-free support actions.
         binding.rowTextSize.setOnClickListener { chooseTextSize() }
+        // Owner ruling 2026-12-05: no in-app font or text-size choice; the phone's own size is used.
+        binding.rowFont.visibility = android.view.View.GONE
+        binding.rowTextSize.visibility = android.view.View.GONE
         binding.rowClearTemp.setOnClickListener { clearTemporaryFiles() }
         binding.rowRate.setOnClickListener { rateScanWhirl() }
         binding.rowFeedback.setOnClickListener { sendFeedback() }

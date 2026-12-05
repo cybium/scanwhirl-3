@@ -440,6 +440,8 @@ class LibraryScreen(
         }
         quickGroup.addView(quickHeader)
         quickGroup.addView(quickRow)
+        // Owner ruling 2026-12-05: the 1.3.0 Library has no Quick tools block (the Tools tab has them).
+        quickGroup.visibility = View.GONE
         addView(quickGroup)
         addView(docHeading)
 
