@@ -1,4 +1,4 @@
-name: look-apk
+﻿name: look-apk
 
 # Builds a debug test APK (package com.scanwhirl.app.v3test, label "ScanWhirl Look", Free state,
 # signed with the runner's throwaway debug key). No secrets, no release signing, no Play.
@@ -29,7 +29,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Assemble the debug APK
-        run: ./gradlew :app:assembleDebug -Pv3test --no-daemon --stacktrace
+        run: sh ./gradlew :app:assembleDebug -Pv3test --no-daemon --stacktrace
 
       - name: Check the package and permissions
         run: |
